@@ -59,12 +59,12 @@ docker compose up -d
 
 ## Consultas OLAP (capturas)
 
-Cada consulta de `sql/03_olap.sql` aplica una operación OLAP distinta y responde preguntas de negocio de `docs/diseño.md`.
+Cada consulta de `sql/03_olap.sql` lleva encima un comentario con la pregunta de negocio que responde y la operación OLAP que aplica (ver también `docs/diseno.pdf`).
 
-| # | Operación | Consulta | Captura |
+| # | Operación | Qué muestra | Captura |
 |---|---|---|---|
-| 1 | Roll-up | Monto neto, unidades y tickets por año → trimestre → mes, con subtotales (`ROLLUP`) | ![Consulta 1](docs/img/consulta1.png) |
-| 2 | Drill-down | Ventas por categoría → subcategoría → producto, % y ranking dentro de la categoría | ![Consulta 2](docs/img/consulta2.png) |
-| 3 | Slice | Año 2026: ventas por región → departamento → municipio → tienda y ticket promedio | ![Consulta 3](docs/img/consulta3.png) |
-| 4 | Dice | Ventas por segmento del cliente **al momento de la compra** (SCD2), regiones Metropolitana y Central, 2025–2026; detalle de clientes con cambio de segmento | ![Consulta 4 - resumen](docs/img/consulta4_1.png) ![Consulta 4 - detalle SCD2](docs/img/consulta4_2.png) |
-| 5 | Pivot | Descuentos por categoría (filas) × trimestre (columnas) y % sobre el monto bruto | ![Consulta 5](docs/img/consulta5.png) |
+| 1 | Roll-up | Monto neto, unidades y tickets por año → trimestre → mes en una sola consulta (`ROLLUP`) | ![Consulta 1](docs/img/consulta1.png) |
+| 2 | Drill-down | 2a: ventas por categoría. 2b: detalle por producto dentro de la categoría Limpieza | ![Consulta 2a](docs/img/consulta2_1.png) ![Consulta 2b](docs/img/consulta2_2.png) |
+| 3 | Slice | Año 2026 fijo: ventas por región → departamento → municipio → tienda y ticket promedio | ![Consulta 3](docs/img/consulta3.png) |
+| 4 | Dice | Departamentos Guatemala y Escuintla × categorías Bebidas, Snacks y Lácteos × 4.º trimestre 2025: ventas y descuentos | ![Consulta 4](docs/img/consulta4.png) |
+| 5 | SCD tipo 2 | 5a: ventas por segmento al momento de la compra comparadas con el segmento actual. 5b: versiones de los clientes que cambiaron de segmento | ![Consulta 5a](docs/img/consulta5_1.png) ![Consulta 5b](docs/img/consulta5_2.png) |
