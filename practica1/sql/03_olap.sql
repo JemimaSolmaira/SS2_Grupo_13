@@ -3,14 +3,17 @@
 -- Data Mart de Ventas - Distribuidora Quetzal
 -- Consultas OLAP (Integrante C)
 -- ==========================================
--- Cada consulta aplica una operacion OLAP distinta y responde
--- una o mas preguntas de negocio de docs/diseño.md:
+-- Cada consulta indica la pregunta de negocio que responde y
+-- la operacion OLAP que aplica (seccion 3.3 del enunciado):
 --
---   1. Roll-up    : ventas por anio -> trimestre -> mes
---   2. Drill-down : categoria -> subcategoria -> producto (ranking)
+--   1. Roll-up    : ventas por anio -> trimestre -> mes (ROLLUP)
+--   2. Drill-down : 2a ventas por categoria
+--                   2b detalle por producto dentro de una categoria
 --   3. Slice      : anio 2026, ventas por geografia y ticket promedio
---   4. Dice       : segmento del cliente al momento de la compra (SCD2)
---   5. Pivot      : descuentos por categoria x trimestre
+--   4. Dice       : 2 departamentos x 3 categorias x 1 trimestre,
+--                   ventas y descuentos
+--   5. SCD tipo 2 : ventas por segmento al momento de la compra
+--                   comparadas con el segmento actual
 --
 -- Ejecutar:
 --   docker compose exec db psql -U quetzal -d dw_quetzal -f /sql/03_olap.sql
@@ -62,50 +65,63 @@ ORDER BY
 -- Consulta 2 - DRILL-DOWN
 -- Pregunta: ¿Que categorias y que productos dentro de cada
 --           categoria generan mas ventas?
--- Se baja por la jerarquia de dim_producto
--- (categoria -> subcategoria -> producto). Se muestra el peso
--- de cada producto dentro de su categoria y su ranking.
+-- Se navega la jerarquia de dim_producto de lo general a lo
+-- particular: primero el total por categoria (2a) y luego se
+-- baja al detalle por producto dentro de una categoria (2b).
 -- ==========================================
 
-WITH por_producto AS (
-    SELECT
-        p.categoria,
-        p.subcategoria,
-        p.nombre             AS producto,
-        SUM(v.cantidad)      AS unidades,
-        SUM(v.monto_neto)    AS monto_neto
-    FROM dw.fact_ventas v
-    JOIN dw.dim_producto p
-        ON p.producto_sk = v.producto_sk
-    GROUP BY p.categoria, p.subcategoria, p.nombre
-)
+-- 2a. Nivel categoria
 
 SELECT
-    categoria,
-    SUM(monto_neto) OVER (PARTITION BY categoria)
-        AS neto_categoria,
-    subcategoria,
-    SUM(monto_neto) OVER (PARTITION BY categoria, subcategoria)
-        AS neto_subcategoria,
-    producto,
-    unidades,
-    monto_neto,
+    p.categoria,
+    SUM(v.cantidad)                   AS unidades,
+    SUM(v.monto_neto)                 AS monto_neto,
     ROUND(
-        100.0 * monto_neto
-        / SUM(monto_neto) OVER (PARTITION BY categoria),
+        100.0 * SUM(v.monto_neto)
+        / SUM(SUM(v.monto_neto)) OVER (),
         2
-    ) AS pct_en_categoria,
+    )                                 AS pct_del_total,
     RANK() OVER (
-        PARTITION BY categoria
-        ORDER BY monto_neto DESC
-    ) AS rank_en_categoria
+        ORDER BY SUM(v.monto_neto) DESC
+    )                                 AS ranking
 
-FROM por_producto
+FROM dw.fact_ventas v
+JOIN dw.dim_producto p
+    ON p.producto_sk = v.producto_sk
 
-ORDER BY
-    neto_categoria    DESC,
-    neto_subcategoria DESC,
-    monto_neto        DESC;
+GROUP BY p.categoria
+
+ORDER BY monto_neto DESC;
+
+
+-- 2b. Drill-down a nivel producto dentro de la categoria
+--     'Limpieza' (la de mayor venta en 2a).
+--     Para bajar en otra categoria se cambia el filtro.
+
+SELECT
+    p.categoria,
+    p.subcategoria,
+    p.nombre                          AS producto,
+    SUM(v.cantidad)                   AS unidades,
+    SUM(v.monto_neto)                 AS monto_neto,
+    ROUND(
+        100.0 * SUM(v.monto_neto)
+        / SUM(SUM(v.monto_neto)) OVER (),
+        2
+    )                                 AS pct_en_categoria,
+    RANK() OVER (
+        ORDER BY SUM(v.monto_neto) DESC
+    )                                 AS ranking
+
+FROM dw.fact_ventas v
+JOIN dw.dim_producto p
+    ON p.producto_sk = v.producto_sk
+
+WHERE p.categoria = 'Limpieza'          -- categoria a detallar
+
+GROUP BY p.categoria, p.subcategoria, p.nombre
+
+ORDER BY monto_neto DESC;
 
 
 -- ==========================================
@@ -158,56 +174,105 @@ ORDER BY
 
 -- ==========================================
 -- Consulta 4 - DICE
--- Pregunta: ¿Cuanto compran los clientes de cada segmento,
---           tomando el segmento que tenian al momento de la
---           compra y no el actual?
--- Se filtra sobre varias dimensiones a la vez (subcubo):
---   * Cliente : solo clientes identificados
---   * Tienda  : region Metropolitana y Central
---   * Fecha   : anios 2025 y 2026
--- El join por cliente_sk devuelve la version SCD2 vigente en la
--- fecha de la venta. Se compara contra el segmento actual para
--- evidenciar la diferencia que produce la historia.
+-- Pregunta: ¿Cuanto se otorgo en descuentos y en que
+--           categorias?
+-- Se extrae un subcubo filtrando tres dimensiones a la vez:
+--   * Tienda   : departamentos Guatemala y Escuintla
+--   * Producto : categorias Bebidas, Snacks y Lacteos
+--   * Fecha    : cuarto trimestre de 2025
+-- Para cada combinacion departamento x categoria se muestran
+-- las ventas y los descuentos otorgados.
 -- ==========================================
 
 SELECT
-    f.anio,
-    c.segmento                          AS segmento_en_compra,
-    COUNT(DISTINCT c.cliente_codigo)    AS clientes,
-    COUNT(DISTINCT v.ticket_numero)     AS tickets,
-    SUM(v.monto_neto)                   AS monto_neto,
-
-    -- monto de ventas de clientes cuyo segmento
-    -- actual ya no es el que tenian al comprar
-    COALESCE(
-        SUM(v.monto_neto) FILTER (
-            WHERE ca.segmento <> c.segmento
-        ), 0
-    )                                   AS neto_segmento_cambio
+    t.departamento,
+    p.categoria,
+    COUNT(DISTINCT v.ticket_numero)   AS tickets,
+    SUM(v.cantidad)                   AS unidades,
+    SUM(v.monto_bruto)                AS monto_bruto,
+    SUM(v.descuento)                  AS descuento,
+    SUM(v.monto_neto)                 AS monto_neto,
+    ROUND(
+        100.0 * SUM(v.descuento) / SUM(v.monto_bruto),
+        2
+    )                                 AS pct_descuento
 
 FROM dw.fact_ventas v
 JOIN dw.dim_fecha f
     ON f.fecha_sk = v.fecha_sk
 JOIN dw.dim_tienda t
     ON t.tienda_sk = v.tienda_sk
-JOIN dw.dim_cliente c                    -- version al comprar
-    ON c.cliente_sk = v.cliente_sk
-JOIN dw.dim_cliente ca                   -- version actual
-    ON ca.cliente_codigo = c.cliente_codigo
-   AND ca.es_actual
+JOIN dw.dim_producto p
+    ON p.producto_sk = v.producto_sk
 
-WHERE c.cliente_codigo <> 'SIN-CLIENTE'
-  AND t.region IN ('Metropolitana', 'Central')
-  AND f.anio IN (2025, 2026)
+WHERE t.departamento IN ('Guatemala', 'Escuintla')          -- dim 1
+  AND p.categoria    IN ('Bebidas', 'Snacks', 'Lácteos')    -- dim 2
+  AND f.anio = 2025 AND f.trimestre = 4                     -- dim 3
 
-GROUP BY f.anio, c.segmento
+GROUP BY t.departamento, p.categoria
 
-ORDER BY f.anio, monto_neto DESC;
+ORDER BY t.departamento, monto_neto DESC;
 
 
--- Detalle de los clientes con cambio de segmento (SCD2):
--- la misma persona aparece con el segmento que tenia en cada
--- periodo y sus compras quedan ligadas a esa version.
+-- ==========================================
+-- Consulta 5 - SCD TIPO 2
+-- Pregunta: ¿Cuanto compran los clientes de cada segmento,
+--           tomando el segmento que tenian en el momento de la
+--           compra y no el actual?
+-- Cada venta apunta (cliente_sk) a la version del cliente
+-- vigente en la fecha de la venta, asi que agrupar por esa
+-- version da el segmento HISTORICO. Para el segmento ACTUAL se
+-- une por cliente_codigo con la version es_actual = TRUE.
+-- Se excluye 'SIN-CLIENTE' (ventas sin cliente identificado).
+-- ==========================================
+
+-- 5a. Comparacion por segmento: historico vs actual
+
+WITH ventas AS (
+    SELECT
+        c.segmento        AS segmento_historico,
+        ca.segmento       AS segmento_actual,
+        v.monto_neto
+    FROM dw.fact_ventas v
+    JOIN dw.dim_cliente c                 -- version al comprar
+        ON c.cliente_sk = v.cliente_sk
+    JOIN dw.dim_cliente ca                -- version actual
+        ON ca.cliente_codigo = c.cliente_codigo
+       AND ca.es_actual
+    WHERE c.cliente_codigo <> 'SIN-CLIENTE'
+),
+
+por_historico AS (
+    SELECT segmento_historico AS segmento,
+           SUM(monto_neto)    AS neto_historico
+    FROM ventas
+    GROUP BY segmento_historico
+),
+
+por_actual AS (
+    SELECT segmento_actual    AS segmento,
+           SUM(monto_neto)    AS neto_actual
+    FROM ventas
+    GROUP BY segmento_actual
+)
+
+SELECT
+    COALESCE(segmento, 'TOTAL')                   AS segmento,
+    COALESCE(SUM(h.neto_historico), 0)            AS neto_segmento_al_comprar,
+    COALESCE(SUM(a.neto_actual), 0)               AS neto_segmento_actual,
+    COALESCE(SUM(h.neto_historico), 0)
+      - COALESCE(SUM(a.neto_actual), 0)           AS diferencia
+
+FROM por_historico h
+FULL JOIN por_actual a USING (segmento)
+
+GROUP BY ROLLUP (segmento)
+
+ORDER BY GROUPING(segmento), segmento;
+
+
+-- 5b. Detalle de los clientes con cambio de segmento: cada
+--     version tiene su propia cliente_sk y sus propias ventas.
 
 SELECT
     c.cliente_codigo,
@@ -235,48 +300,3 @@ GROUP BY
     c.fecha_inicio, c.fecha_fin, c.es_actual
 
 ORDER BY c.cliente_codigo, c.fecha_inicio;
-
-
--- ==========================================
--- Consulta 5 - PIVOT
--- Pregunta: ¿Cuanto se otorgo en descuentos y en que
---           categorias?
--- Se rota la dimension tiempo de filas a columnas: cada
--- categoria es una fila y cada trimestre de 2026 una columna,
--- usando agregados condicionales (FILTER). Se agregan el total
--- de 2025 y 2026 y el % de descuento sobre el monto bruto.
--- ==========================================
-
-SELECT
-    COALESCE(p.categoria, 'TOTAL')              AS categoria,
-
-    SUM(v.descuento) FILTER (WHERE f.anio = 2025)
-                                                AS desc_2025,
-    SUM(v.descuento) FILTER (WHERE f.anio = 2026 AND f.trimestre = 1)
-                                                AS "2026_T1",
-    SUM(v.descuento) FILTER (WHERE f.anio = 2026 AND f.trimestre = 2)
-                                                AS "2026_T2",
-    SUM(v.descuento) FILTER (WHERE f.anio = 2026 AND f.trimestre = 3)
-                                                AS "2026_T3",
-    SUM(v.descuento) FILTER (WHERE f.anio = 2026 AND f.trimestre = 4)
-                                                AS "2026_T4",
-    SUM(v.descuento) FILTER (WHERE f.anio = 2026)
-                                                AS desc_2026,
-
-    SUM(v.descuento)                            AS desc_total,
-    ROUND(
-        100.0 * SUM(v.descuento) / SUM(v.monto_bruto),
-        2
-    )                                           AS pct_sobre_bruto
-
-FROM dw.fact_ventas v
-JOIN dw.dim_fecha f
-    ON f.fecha_sk = v.fecha_sk
-JOIN dw.dim_producto p
-    ON p.producto_sk = v.producto_sk
-
-GROUP BY ROLLUP (p.categoria)
-
-ORDER BY
-    GROUPING(p.categoria),
-    desc_total DESC;
