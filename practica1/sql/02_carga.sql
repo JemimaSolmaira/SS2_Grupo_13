@@ -283,24 +283,6 @@ WHERE cliente_codigo IN (
 )
 AND es_actual = TRUE;
 
--- ==========================================
--- 4.3 Cierre de versiones historicas
--- SCD Tipo 2
--- ==========================================
-
-UPDATE dw.dim_cliente
-SET
-    fecha_fin = DATE '2025-12-31',
-    es_actual = FALSE
-WHERE cliente_codigo IN (
-    'CLI001',
-    'CLI002',
-    'CLI003',
-    'CLI004',
-    'CLI005'
-)
-AND es_actual = TRUE;
-
 
 -- ==========================================
 -- 4.4 Creacion de nuevas versiones vigentes

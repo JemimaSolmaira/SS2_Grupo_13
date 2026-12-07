@@ -78,11 +78,11 @@ Las ventas sin cliente identificado apuntan a una fila especial (`cliente_codigo
 
 | Medida | Tipo de dato | Fórmula | Clasificación | Justificación |
 |---|---|---|---|---|
-| `cantidad` | (pendiente DDL) | directa del origen | Aditiva | Se puede sumar porque cada línea aporta unidades vendidas, la suma es el total de unidades por producto, tienda, cliente o mes. |
-| `precio_unitario` | (pendiente DDL) | directa del origen | No aditiva | No se puede sumar porque es el precio de una sola unidad al momento de la compra, sumar precios de productos distintos no representa nada. Se usa por línea o se promedia. |
-| `descuento` | (pendiente DDL) | monto en Q por línea | Aditiva | Se puede sumar porque es un monto en quetzales por línea, la suma es el total descontado por categoría, tienda o periodo. |
-| `monto_bruto` | (pendiente DDL) | `cantidad * precio_unitario` | Aditiva | Se puede sumar porque cada línea es cantidad por precio, la suma es el valor vendido antes de descuentos. |
-| `monto_neto` | (pendiente DDL) | `monto_bruto - descuento` | Aditiva | Se puede sumar porque es el bruto menos el descuento, ambos aditivos, su suma es el ingreso real por cualquier dimensión y nivel de tiempo. |
+| `cantidad` | `INT` (CHECK > 0) | directa del origen | Aditiva | Se puede sumar porque cada línea aporta unidades vendidas, la suma es el total de unidades por producto, tienda, cliente o mes. |
+| `precio_unitario` | `NUMERIC(10,2)` (CHECK ≥ 0) | directa del origen | No aditiva | No se puede sumar porque es el precio de una sola unidad al momento de la compra, sumar precios de productos distintos no representa nada. Se usa por línea o se promedia. |
+| `descuento` | `NUMERIC(10,2)` (DEFAULT 0, CHECK ≥ 0) | monto en Q por línea | Aditiva | Se puede sumar porque es un monto en quetzales por línea, la suma es el total descontado por categoría, tienda o periodo. |
+| `monto_bruto` | `NUMERIC(12,2)` | `cantidad * precio_unitario` | Aditiva | Se puede sumar porque cada línea es cantidad por precio, la suma es el valor vendido antes de descuentos. |
+| `monto_neto` | `NUMERIC(12,2)` | `monto_bruto - descuento` | Aditiva | Se puede sumar porque es el bruto menos el descuento, ambos aditivos, su suma es el ingreso real por cualquier dimensión y nivel de tiempo. |
 | Ticket promedio | no se almacena | `SUM(monto_neto) / COUNT(DISTINCT ticket_numero)` | No aditiva | No se puede sumar porque es una razón pero promediar el de dos tiendas no da el promedio global. Se calcula al consultar. |
 
 **Medidas semiaditivas:** este hecho no tiene ninguna. Un ejemplo sería el saldo de inventario (proceso Inventario de la matriz): se suma entre tiendas y productos, pero no a lo largo del tiempo, porque sumar el saldo del lunes con el del martes no tiene sentido.
@@ -92,7 +92,7 @@ Las ventas sin cliente identificado apuntan a una fila especial (`cliente_codigo
 ## 6. Estrella vs copo de nieve
 
 
-el modelo en estrella fue usado debido a que tenemos desnormalizacion en las tablas, donde podemos ver que las categorias y subcategorias conviven en la misma tambla, esto nos una ventaja al momento de realizar consultas, donde ganaremos eficiencia y seran simples de armar, sin embargo esto tambien generara que el texto se repita pero es algo con lo que se puede tolerar. Un copo de nieve tendria una mejor jerarquia y orden pero implica tener consultas mas complejas, asi tambien bajaria la eficiencia
+El modelo en estrella fue usado debido a que tenemos desnormalizacion en las tablas, donde podemos ver que las categorias y subcategorias conviven en la misma tabla. Esto nos da una ventaja al momento de realizar consultas, donde ganaremos eficiencia y serán simples de armar; sin embargo, esto también generará que el texto se repita pero es algo que se puede tolerar. Un copo de nieve tendría una mejor jerarquia y orden pero implica consultas más complejas y menor eficiencia.
 
 
 ## 7. Justificación de las dimensiones (opcional)
