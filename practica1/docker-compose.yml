@@ -1,0 +1,23 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: quetzal
+      POSTGRES_PASSWORD: quetzal
+      POSTGRES_DB: dw_quetzal
+    ports:
+      - 5432:5432
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql/01_ddl.sql:/docker-entrypoint-initdb.d/01_ddl.sql:ro
+      - ./sql/02_carga.sql:/docker-entrypoint-initdb.d/02_carga.sql:ro
+      - ./sql/03_olap.sql:/docker-entrypoint-initdb.d/03_olap.sql:ro
+      - ./sql:/sql:ro
+    healthcheck:
+      test: pg_isready -U quetzal -d dw_quetzal
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  pgdata:
