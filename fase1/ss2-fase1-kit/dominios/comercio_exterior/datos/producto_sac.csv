@@ -1,0 +1,23 @@
+id,codigo_sac,descripcion,capitulo,seccion,creado_en,actualizado_en
+1,0901.11,Café sin tostar,"09 Café, té y especias",II Productos vegetales,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+2,0803.90,Bananos frescos,08 Frutas,II Productos vegetales,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+3,0908.31,Cardamomo sin triturar,"09 Café, té y especias",II Productos vegetales,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+4,1701.14,Azúcar de caña en bruto,17 Azúcares,IV Alimentos,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+5,1511.10,Aceite de palma en bruto,15 Grasas y aceites,III Grasas,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+6,0709.60,Chiles y pimientos,07 Hortalizas,II Productos vegetales,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+7,0804.40,Aguacates,08 Frutas,II Productos vegetales,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+8,6109.10,Camisetas de algodón,61 Prendas de punto,XI Textiles,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+9,6110.20,Suéteres de algodón,61 Prendas de punto,XI Textiles,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+10,2106.90,Preparaciones alimenticias,21 Preparaciones diversas,IV Alimentos,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+11,3004.90,Medicamentos dosificados,30 Productos farmacéuticos,VI Químicos,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+12,2710.12,Gasolinas,27 Combustibles,V Minerales,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+13,2710.19,Diésel,27 Combustibles,V Minerales,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+14,8703.23,Automóviles de turismo,87 Vehículos,XVII Material de transporte,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+15,8517.13,Teléfonos inteligentes,85 Máquinas eléctricas,XVI Máquinas,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+16,1005.90,Maíz amarillo,10 Cereales,II Productos vegetales,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+17,1001.99,Trigo,10 Cereales,II Productos vegetales,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+18,3901.10,Polietileno,39 Plásticos,VII Plásticos,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+19,7213.10,Barras de hierro,"72 Fundición, hierro y acero",XV Metales,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+20,3105.20,Abonos minerales,31 Abonos,VI Químicos,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+21,8471.30,Computadoras portátiles,84 Máquinas y aparatos,XVI Máquinas,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+22,3004.20,Antibióticos dosificados,30 Productos farmacéuticos,VI Químicos,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06

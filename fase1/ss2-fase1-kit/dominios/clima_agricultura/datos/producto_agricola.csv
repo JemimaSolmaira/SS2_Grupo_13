@@ -1,0 +1,16 @@
+id,nombre,categoria,unidad_medida,creado_en,actualizado_en
+1,Maíz blanco,Granos básicos,Quintal,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+2,Maíz amarillo,Granos básicos,Quintal,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+3,Frijol negro,Granos básicos,Quintal,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+4,Arroz oro,Granos básicos,Quintal,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+5,Tomate de cocina,Hortalizas,Caja,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+6,Papa lavada,Tubérculos,Quintal,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+7,Cebolla blanca,Hortalizas,Quintal,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+8,Chile pimiento,Hortalizas,Caja,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+9,Güisquil,Hortalizas,Ciento,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+10,Repollo,Hortalizas,Red,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+11,Zanahoria,Hortalizas,Bolsa,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+12,Aguacate Hass,Frutas,Ciento,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+13,Plátano,Frutas,Ciento,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+14,Limón persa,Frutas,Millar,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+15,Naranja,Frutas,Ciento,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06

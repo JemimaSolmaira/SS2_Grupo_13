@@ -1,0 +1,161 @@
+id,codigo,razon_social,municipio_id,tamano,sector,creado_en,actualizado_en
+1,EMP-0001,"Importadora La Ceiba 1, S.A.",41,Mediana,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+2,EMP-0002,"Importadora del Norte 2, S.A.",35,Grande,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+3,EMP-0003,"Comercializadora La Ceiba 3, S.A.",1,Pequeña,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+4,EMP-0004,"Industrias Maya 4, S.A.",31,Mediana,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+5,EMP-0005,"Comercializadora Las Verapaces 5, S.A.",46,Pequeña,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+6,EMP-0006,"Industrias del Pacífico 6, S.A.",39,Mediana,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+7,EMP-0007,"Importadora El Quetzal 7, S.A.",40,Pequeña,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+8,EMP-0008,"Industrias Los Volcanes 8, S.A.",48,Micro,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+9,EMP-0009,"Comercializadora La Ceiba 9, S.A.",9,Micro,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+10,EMP-0010,"Industrias del Motagua 10, S.A.",7,Grande,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+11,EMP-0011,"Industrias Tikal 11, S.A.",16,Pequeña,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+12,EMP-0012,"Importadora La Ceiba 12, S.A.",5,Pequeña,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+13,EMP-0013,"Importadora Las Verapaces 13, S.A.",41,Mediana,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+14,EMP-0014,"Distribuidora Tikal 14, S.A.",7,Micro,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+15,EMP-0015,"Textiles del Pacífico 15, S.A.",2,Micro,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+16,EMP-0016,"Importadora Sierra Madre 16, S.A.",49,Grande,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+17,EMP-0017,"Comercializadora El Quetzal 17, S.A.",2,Grande,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+18,EMP-0018,"Industrias del Motagua 18, S.A.",49,Pequeña,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+19,EMP-0019,"Importadora Atitlán 19, S.A.",27,Mediana,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+20,EMP-0020,"Textiles Polochic 20, S.A.",1,Micro,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+21,EMP-0021,"Agroexportadora del Norte 21, S.A.",18,Mediana,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+22,EMP-0022,"Industrias del Pacífico 22, S.A.",3,Mediana,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+23,EMP-0023,"Agroexportadora del Norte 23, S.A.",43,Grande,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+24,EMP-0024,"Industrias del Motagua 24, S.A.",1,Micro,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+25,EMP-0025,"Agroexportadora Maya 25, S.A.",3,Pequeña,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+26,EMP-0026,"Industrias La Ceiba 26, S.A.",40,Pequeña,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+27,EMP-0027,"Comercializadora del Norte 27, S.A.",49,Micro,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+28,EMP-0028,"Distribuidora La Ceiba 28, S.A.",31,Pequeña,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+29,EMP-0029,"Agroexportadora del Motagua 29, S.A.",1,Grande,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+30,EMP-0030,"Industrias Sierra Madre 30, S.A.",23,Grande,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+31,EMP-0031,"Importadora Tikal 31, S.A.",47,Pequeña,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+32,EMP-0032,"Distribuidora Maya 32, S.A.",3,Micro,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+33,EMP-0033,"Agroexportadora El Quetzal 33, S.A.",22,Pequeña,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+34,EMP-0034,"Importadora Maya 34, S.A.",31,Pequeña,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+35,EMP-0035,"Textiles La Ceiba 35, S.A.",49,Mediana,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+36,EMP-0036,"Comercializadora del Pacífico 36, S.A.",30,Mediana,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+37,EMP-0037,"Comercializadora Polochic 37, S.A.",43,Pequeña,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+38,EMP-0038,"Industrias El Quetzal 38, S.A.",4,Grande,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+39,EMP-0039,"Comercializadora del Norte 39, S.A.",44,Pequeña,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+40,EMP-0040,"Textiles Tikal 40, S.A.",37,Mediana,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+41,EMP-0041,"Industrias Las Verapaces 41, S.A.",2,Grande,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+42,EMP-0042,"Industrias Las Verapaces 42, S.A.",1,Pequeña,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+43,EMP-0043,"Agroexportadora del Motagua 43, S.A.",2,Micro,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+44,EMP-0044,"Comercializadora El Quetzal 44, S.A.",7,Mediana,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+45,EMP-0045,"Industrias La Ceiba 45, S.A.",27,Pequeña,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+46,EMP-0046,"Comercializadora Las Verapaces 46, S.A.",43,Mediana,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+47,EMP-0047,"Comercializadora El Quetzal 47, S.A.",17,Mediana,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+48,EMP-0048,"Importadora Polochic 48, S.A.",45,Mediana,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+49,EMP-0049,"Textiles Tikal 49, S.A.",48,Pequeña,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+50,EMP-0050,"Industrias Sierra Madre 50, S.A.",48,Pequeña,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+51,EMP-0051,"Distribuidora El Quetzal 51, S.A.",6,Pequeña,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+52,EMP-0052,"Importadora Tikal 52, S.A.",43,Mediana,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+53,EMP-0053,"Textiles Maya 53, S.A.",44,Pequeña,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+54,EMP-0054,"Comercializadora Polochic 54, S.A.",2,Micro,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+55,EMP-0055,"Industrias Atitlán 55, S.A.",50,Mediana,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+56,EMP-0056,"Textiles del Norte 56, S.A.",39,Pequeña,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+57,EMP-0057,"Agroexportadora Los Volcanes 57, S.A.",1,Grande,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+58,EMP-0058,"Industrias Tikal 58, S.A.",2,Micro,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+59,EMP-0059,"Textiles del Pacífico 59, S.A.",7,Pequeña,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+60,EMP-0060,"Comercializadora del Pacífico 60, S.A.",47,Mediana,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+61,EMP-0061,"Distribuidora La Ceiba 61, S.A.",6,Pequeña,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+62,EMP-0062,"Industrias del Motagua 62, S.A.",44,Micro,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+63,EMP-0063,"Agroexportadora Atitlán 63, S.A.",1,Micro,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+64,EMP-0064,"Distribuidora Sierra Madre 64, S.A.",46,Mediana,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+65,EMP-0065,"Importadora El Quetzal 65, S.A.",34,Pequeña,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+66,EMP-0066,"Distribuidora La Ceiba 66, S.A.",1,Grande,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+67,EMP-0067,"Agroexportadora Maya 67, S.A.",21,Micro,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+68,EMP-0068,"Industrias La Ceiba 68, S.A.",52,Pequeña,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+69,EMP-0069,"Distribuidora Tikal 69, S.A.",9,Pequeña,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+70,EMP-0070,"Industrias Los Volcanes 70, S.A.",29,Pequeña,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+71,EMP-0071,"Industrias Polochic 71, S.A.",3,Pequeña,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+72,EMP-0072,"Distribuidora del Pacífico 72, S.A.",1,Grande,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+73,EMP-0073,"Importadora Polochic 73, S.A.",1,Pequeña,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+74,EMP-0074,"Distribuidora Los Volcanes 74, S.A.",47,Pequeña,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+75,EMP-0075,"Agroexportadora Maya 75, S.A.",46,Pequeña,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+76,EMP-0076,"Distribuidora Atitlán 76, S.A.",4,Pequeña,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+77,EMP-0077,"Comercializadora del Pacífico 77, S.A.",23,Pequeña,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+78,EMP-0078,"Comercializadora Sierra Madre 78, S.A.",10,Mediana,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+79,EMP-0079,"Industrias del Pacífico 79, S.A.",52,Micro,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+80,EMP-0080,"Comercializadora Sierra Madre 80, S.A.",47,Mediana,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+81,EMP-0081,"Distribuidora Sierra Madre 81, S.A.",33,Mediana,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+82,EMP-0082,"Comercializadora Los Volcanes 82, S.A.",3,Pequeña,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+83,EMP-0083,"Agroexportadora del Norte 83, S.A.",45,Pequeña,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+84,EMP-0084,"Agroexportadora Tikal 84, S.A.",39,Mediana,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+85,EMP-0085,"Importadora Sierra Madre 85, S.A.",1,Mediana,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+86,EMP-0086,"Distribuidora del Norte 86, S.A.",5,Pequeña,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+87,EMP-0087,"Importadora del Pacífico 87, S.A.",30,Micro,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+88,EMP-0088,"Textiles Atitlán 88, S.A.",2,Micro,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+89,EMP-0089,"Distribuidora Tikal 89, S.A.",9,Pequeña,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+90,EMP-0090,"Industrias Polochic 90, S.A.",40,Mediana,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+91,EMP-0091,"Industrias Atitlán 91, S.A.",48,Pequeña,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+92,EMP-0092,"Distribuidora Los Volcanes 92, S.A.",38,Micro,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+93,EMP-0093,"Agroexportadora del Motagua 93, S.A.",29,Pequeña,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+94,EMP-0094,"Distribuidora del Motagua 94, S.A.",7,Pequeña,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+95,EMP-0095,"Comercializadora Atitlán 95, S.A.",41,Pequeña,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+96,EMP-0096,"Comercializadora Polochic 96, S.A.",4,Grande,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+97,EMP-0097,"Distribuidora Las Verapaces 97, S.A.",15,Grande,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+98,EMP-0098,"Agroexportadora El Quetzal 98, S.A.",10,Mediana,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+99,EMP-0099,"Agroexportadora Maya 99, S.A.",34,Grande,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+100,EMP-0100,"Industrias Las Verapaces 100, S.A.",10,Pequeña,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+101,EMP-0101,"Distribuidora del Motagua 101, S.A.",34,Mediana,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+102,EMP-0102,"Importadora Polochic 102, S.A.",30,Micro,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+103,EMP-0103,"Industrias Los Volcanes 103, S.A.",51,Pequeña,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+104,EMP-0104,"Importadora del Pacífico 104, S.A.",2,Grande,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+105,EMP-0105,"Distribuidora Tikal 105, S.A.",46,Pequeña,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+106,EMP-0106,"Comercializadora El Quetzal 106, S.A.",37,Pequeña,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+107,EMP-0107,"Importadora Las Verapaces 107, S.A.",3,Micro,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+108,EMP-0108,"Comercializadora Sierra Madre 108, S.A.",33,Grande,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+109,EMP-0109,"Comercializadora Las Verapaces 109, S.A.",1,Pequeña,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+110,EMP-0110,"Industrias Tikal 110, S.A.",2,Grande,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+111,EMP-0111,"Comercializadora Atitlán 111, S.A.",3,Mediana,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+112,EMP-0112,"Textiles del Pacífico 112, S.A.",30,Pequeña,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+113,EMP-0113,"Comercializadora Maya 113, S.A.",23,Mediana,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+114,EMP-0114,"Industrias Las Verapaces 114, S.A.",1,Pequeña,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+115,EMP-0115,"Agroexportadora Las Verapaces 115, S.A.",43,Grande,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+116,EMP-0116,"Importadora El Quetzal 116, S.A.",30,Micro,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+117,EMP-0117,"Textiles Maya 117, S.A.",45,Mediana,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+118,EMP-0118,"Textiles La Ceiba 118, S.A.",34,Pequeña,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+119,EMP-0119,"Industrias Los Volcanes 119, S.A.",1,Micro,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+120,EMP-0120,"Comercializadora Polochic 120, S.A.",29,Pequeña,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+121,EMP-0121,"Industrias Los Volcanes 121, S.A.",4,Pequeña,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+122,EMP-0122,"Comercializadora del Norte 122, S.A.",42,Pequeña,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+123,EMP-0123,"Comercializadora del Pacífico 123, S.A.",48,Grande,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+124,EMP-0124,"Importadora Sierra Madre 124, S.A.",2,Micro,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+125,EMP-0125,"Agroexportadora Los Volcanes 125, S.A.",4,Micro,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+126,EMP-0126,"Distribuidora Las Verapaces 126, S.A.",46,Grande,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+127,EMP-0127,"Importadora Maya 127, S.A.",8,Pequeña,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+128,EMP-0128,"Textiles Los Volcanes 128, S.A.",1,Pequeña,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+129,EMP-0129,"Importadora Polochic 129, S.A.",2,Pequeña,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+130,EMP-0130,"Importadora Las Verapaces 130, S.A.",5,Mediana,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+131,EMP-0131,"Agroexportadora Los Volcanes 131, S.A.",19,Mediana,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+132,EMP-0132,"Agroexportadora Las Verapaces 132, S.A.",35,Grande,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+133,EMP-0133,"Textiles del Motagua 133, S.A.",4,Pequeña,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+134,EMP-0134,"Importadora Sierra Madre 134, S.A.",14,Pequeña,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+135,EMP-0135,"Textiles Las Verapaces 135, S.A.",49,Mediana,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+136,EMP-0136,"Comercializadora Tikal 136, S.A.",17,Grande,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+137,EMP-0137,"Comercializadora Sierra Madre 137, S.A.",26,Grande,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+138,EMP-0138,"Textiles del Motagua 138, S.A.",2,Mediana,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+139,EMP-0139,"Distribuidora El Quetzal 139, S.A.",27,Mediana,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+140,EMP-0140,"Agroexportadora El Quetzal 140, S.A.",17,Grande,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+141,EMP-0141,"Industrias Maya 141, S.A.",49,Grande,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+142,EMP-0142,"Industrias del Motagua 142, S.A.",26,Micro,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+143,EMP-0143,"Distribuidora Maya 143, S.A.",27,Grande,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+144,EMP-0144,"Distribuidora Las Verapaces 144, S.A.",44,Pequeña,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+145,EMP-0145,"Industrias del Pacífico 145, S.A.",16,Mediana,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+146,EMP-0146,"Industrias El Quetzal 146, S.A.",41,Pequeña,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+147,EMP-0147,"Agroexportadora Tikal 147, S.A.",7,Grande,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+148,EMP-0148,"Comercializadora del Motagua 148, S.A.",17,Pequeña,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+149,EMP-0149,"Industrias del Pacífico 149, S.A.",32,Micro,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+150,EMP-0150,"Industrias La Ceiba 150, S.A.",27,Pequeña,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+151,EMP-0151,"Distribuidora Sierra Madre 151, S.A.",35,Pequeña,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+152,EMP-0152,"Textiles Polochic 152, S.A.",48,Micro,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+153,EMP-0153,"Comercializadora Maya 153, S.A.",37,Pequeña,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+154,EMP-0154,"Agroexportadora La Ceiba 154, S.A.",40,Pequeña,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+155,EMP-0155,"Importadora Las Verapaces 155, S.A.",35,Mediana,Manufactura,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+156,EMP-0156,"Industrias Atitlán 156, S.A.",41,Micro,Servicios,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+157,EMP-0157,"Distribuidora Las Verapaces 157, S.A.",26,Grande,Comercio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+158,EMP-0158,"Comercializadora Los Volcanes 158, S.A.",21,Mediana,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+159,EMP-0159,"Textiles Las Verapaces 159, S.A.",30,Grande,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+160,EMP-0160,"Importadora Polochic 160, S.A.",28,Mediana,Agrícola,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
