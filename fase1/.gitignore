@@ -8,3 +8,6 @@ __pycache__/
 
 logs/
 *.log
+
+# Guia personal (no subir)
+GUIA_Integrante02_Fase1_comercio_exterior.md
