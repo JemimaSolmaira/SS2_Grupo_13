@@ -1,0 +1,13 @@
+id,codigo,nombre,municipio_id,formato,fecha_apertura,creado_en,actualizado_en
+1,T01,Distribuidora Quetzal Guatemala,1,Express,2020-03-01,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+2,T02,Distribuidora Quetzal Mixco,2,Super,2021-03-01,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+3,T03,Distribuidora Quetzal Villa Nueva,3,Express,2022-03-01,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+4,T04,Distribuidora Quetzal San Miguel Petapa,4,Estándar,2023-03-01,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+5,T05,Distribuidora Quetzal Quetzaltenango 5,36,Express,2019-03-01,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+6,T06,Distribuidora Quetzal Quetzaltenango 6,36,Estándar,2020-03-01,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+7,T07,Distribuidora Quetzal Escuintla,29,Estándar,2021-03-01,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+8,T08,Distribuidora Quetzal Antigua Guatemala,25,Express,2022-03-01,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+9,T09,Distribuidora Quetzal Cobán,5,Super,2023-03-01,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+10,T10,Distribuidora Quetzal Flores,50,Super,2019-03-01,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+11,T11,Distribuidora Quetzal Mazatenango,39,Estándar,2020-03-01,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+12,T12,Distribuidora Quetzal Huehuetenango,45,Estándar,2021-03-01,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06

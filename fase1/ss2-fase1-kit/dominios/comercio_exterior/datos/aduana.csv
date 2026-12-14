@@ -1,0 +1,9 @@
+id,codigo,nombre,tipo,departamento_id,creado_en,actualizado_en
+1,A01,Aduana Central,Terrestre,1,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+2,A02,Aduana Puerto Quetzal,Marítima,13,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+3,A03,Aduana Santo Tomás de Castilla,Marítima,5,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+4,A04,Aduana Puerto Barrios,Marítima,5,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+5,A05,Aduana Express Aéreo,Aérea,1,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+6,A06,Aduana Pedro de Alvarado,Terrestre,10,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+7,A07,Aduana Tecún Umán,Terrestre,19,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+8,A08,Aduana Agua Caliente,Terrestre,7,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06

@@ -1,0 +1,63 @@
+# Seminario de Sistemas 2 - Kit de inicio del proyecto
+# Base transaccional de origen (PostgreSQL 16) y simulador de transacciones.
+#
+#   docker compose up -d                          # levanta la base de origen
+#   docker compose --profile simulador up -d      # además, simula transacciones continuamente
+#
+# El dominio se elige en el archivo .env (variable DOMINIO).
+
+name: ss2-fuente
+
+services:
+  fuente:
+    image: postgres:16
+    container_name: ss2_fuente
+    environment:
+      POSTGRES_DB: fuente
+      POSTGRES_USER: ${FUENTE_USUARIO:-fuente}
+      POSTGRES_PASSWORD: ${FUENTE_CLAVE:-fuente_ss2}
+      TZ: America/Guatemala
+      PGTZ: America/Guatemala
+    # wal_level=logical deja la base lista para el CDC de la Fase 2 (Debezium).
+    command: ["postgres", "-c", "wal_level=logical", "-c", "max_replication_slots=10", "-c", "max_wal_senders=10"]
+    ports:
+      - "${FUENTE_PUERTO:-5433}:5432"
+    volumes:
+      - ./dominios/${DOMINIO:?Defina DOMINIO en el archivo .env}:/docker-entrypoint-initdb.d:ro
+      - fuente_datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d fuente"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    networks: [ss2]
+
+  simulador:
+    image: postgres:16
+    container_name: ss2_simulador
+    profiles: ["simulador"]
+    depends_on:
+      fuente:
+        condition: service_healthy
+    environment:
+      PGHOST: fuente
+      PGDATABASE: fuente
+      PGUSER: ${FUENTE_USUARIO:-fuente}
+      PGPASSWORD: ${FUENTE_CLAVE:-fuente_ss2}
+      TZ: America/Guatemala
+    entrypoint:
+      - bash
+      - -c
+      - |
+        while true; do
+          psql -q -c "CALL sim.simular(${SIM_OPERACIONES:-20})"
+          sleep ${SIM_INTERVALO_SEG:-60}
+        done
+    networks: [ss2]
+
+volumes:
+  fuente_datos:
+
+networks:
+  ss2:
+    name: ss2_red
