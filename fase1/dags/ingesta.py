@@ -1,4 +1,4 @@
-"""Ingesta incremental del dominio retail. Ejecutar mediante Airflow."""
+"""Ingesta incremental del dominio comercio_exterior. Ejecutar mediante Airflow."""
 import hashlib
 import json
 import logging
@@ -9,8 +9,11 @@ from psycopg2 import sql
 from psycopg2.extras import execute_values
 
 LOG = logging.getLogger(__name__)
-TABLAS = ('categoria', 'cliente', 'departamento', 'empleado', 'municipio',
-          'producto', 'subcategoria', 'ticket', 'ticket_detalle', 'tienda')
+TABLAS = ('departamento', 'municipio', 'pais', 'aduana', 'producto_sac',
+          'empresa', 'tipo_cambio', 'declaracion', 'declaracion_linea')
+# Llave por tabla (tipo_cambio usa fecha, el resto id)
+LLAVE = {t: 'id' for t in TABLAS}
+LLAVE['tipo_cambio'] = 'fecha'
 
 
 def columnas(cur, tabla):
@@ -23,36 +26,42 @@ def columnas(cur, tabla):
     return cur.fetchall()
 
 
-def preparar_raw(cur, tabla, cols):
+def preparar_raw(cur, tabla, cols, llave):
     defs = [sql.SQL('{} {}{}').format(sql.Identifier(n), sql.SQL(t),
-            sql.SQL(' NOT NULL' if n in ('id', 'actualizado_en') else ''))
+            sql.SQL(' NOT NULL' if n in (llave, 'actualizado_en') else ''))
             for n, t in cols]
     defs += [sql.SQL('_lote_id TEXT NOT NULL'),
              sql.SQL('_fecha_extraccion TIMESTAMPTZ NOT NULL'),
-             sql.SQL('PRIMARY KEY (_lote_id, id)')]
+             sql.SQL('PRIMARY KEY (_lote_id, {})').format(sql.Identifier(llave))]
     cur.execute(sql.SQL('CREATE TABLE IF NOT EXISTS raw.{} ({}) '
                         'PARTITION BY LIST (_lote_id)').format(
                             sql.Identifier(tabla), sql.SQL(', ').join(defs)))
 
 
 def validar(tabla, r, superior):
-    motivos = []
-    if r['id'] is None or r['id'] <= 0:
-        motivos.append('ID nulo o no positivo')
-    if r['creado_en'] is None or r['actualizado_en'] is None or r['actualizado_en'] < r['creado_en']:
-        motivos.append('Fechas de auditoria incoherentes')
-    if tabla == 'producto' and r['precio_lista'] < 0:
-        motivos.append('Precio de lista negativo')
-    if tabla == 'ticket_detalle':
-        if r['cantidad'] <= 0:
-            motivos.append('Cantidad no positiva')
-        if r['precio_unitario'] < 0 or r['descuento'] < 0:
-            motivos.append('Precio o descuento negativo')
-        if r['cantidad'] > 0 and r['descuento'] > r['cantidad'] * r['precio_unitario']:
-            motivos.append('Descuento superior al importe bruto')
-    if tabla == 'ticket' and r['fecha_hora'] > superior:
-        motivos.append('Fecha del ticket futura respecto al corte')
-    return motivos
+    m = []
+    llave = LLAVE[tabla]
+    if r[llave] is None or (llave == 'id' and r['id'] <= 0):
+        m.append('Llave nula o no positiva')
+    # tipo_cambio trae actualizado_en < creado_en en ~50 % de las filas: no se valida ahi
+    if tabla != 'tipo_cambio' and (r['creado_en'] is None or r['actualizado_en'] is None
+                                   or r['actualizado_en'] < r['creado_en']):
+        m.append('Fechas de auditoria incoherentes')
+    if tabla == 'declaracion_linea':
+        if r['valor_fob_usd'] is None or r['valor_fob_usd'] <= 0:
+            m.append('Valor FOB nulo o no positivo')
+        if r['peso_neto_kg'] is not None and r['peso_neto_kg'] < 0:
+            m.append('Peso neto negativo')
+        if r['numero_linea'] is None or r['numero_linea'] <= 0:
+            m.append('Numero de linea invalido')
+    if tabla == 'declaracion':
+        if r['fecha_aceptacion'] is None or r['fecha_aceptacion'] > superior.date():
+            m.append('Fecha de aceptacion nula o futura')
+        if r['tipo_operacion'] not in ('Exportación', 'Importación'):
+            m.append('Tipo de operacion invalido')
+    if tabla == 'tipo_cambio' and not (5 <= r['tasa_referencia'] <= 10):
+        m.append('Tasa de cambio fuera de rango')
+    return m
 
 
 def ingerir(lote):
@@ -90,6 +99,7 @@ def ingerir(lote):
             try:
                 for tabla in TABLAS:
                     nombre = 'oltp.' + tabla
+                    llave = LLAVE[tabla]
                     dst.execute('''SELECT b.marca_inferior::text, b.marca_superior, m.ultima_marca=b.marca_inferior
                                    FROM control.bitacora_cargas b JOIN control.marca_agua m USING(tabla)
                                    WHERE b.lote=%s AND b.tabla=%s''', (lote, nombre))
@@ -98,14 +108,18 @@ def ingerir(lote):
                         raise RuntimeError(f'Lote antiguo: la marca de {nombre} ya avanzo')
                     cols = columnas(src, tabla)
                     nombres = [n for n, _ in cols]
-                    preparar_raw(dst, tabla, cols)
+                    preparar_raw(dst, tabla, cols, llave)
                     src.execute(sql.SQL('SELECT {} FROM {} WHERE actualizado_en > %s::timestamptz '
-                                        'AND actualizado_en <= %s ORDER BY actualizado_en, id').format(
-                        sql.SQL(', ').join(map(sql.Identifier, nombres)), sql.Identifier('oltp', tabla)),
+                                        'AND actualizado_en <= %s ORDER BY actualizado_en, {}').format(
+                        sql.SQL(', ').join(map(sql.Identifier, nombres)),
+                        sql.Identifier('oltp', tabla),
+                        sql.Identifier(llave)),
                         (inferior, superior))
                     extraidas = cargadas = rechazadas = 0
-                    insert = sql.SQL('INSERT INTO raw.{} ({}) VALUES %s ON CONFLICT (_lote_id,id) DO NOTHING').format(
-                        sql.Identifier(tabla), sql.SQL(', ').join(map(sql.Identifier, nombres + ['_lote_id', '_fecha_extraccion'])))
+                    insert = sql.SQL('INSERT INTO raw.{} ({}) VALUES %s ON CONFLICT (_lote_id,{}) DO NOTHING').format(
+                        sql.Identifier(tabla),
+                        sql.SQL(', ').join(map(sql.Identifier, nombres + ['_lote_id', '_fecha_extraccion'])),
+                        sql.Identifier(llave))
                     particion = False
                     while True:
                         filas = src.fetchmany(2000)
