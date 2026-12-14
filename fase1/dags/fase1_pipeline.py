@@ -1,7 +1,7 @@
 
 """
 Proyecto Fase 1 - Grupo 13
-DAG de extraccion incremental del dominio Retail.
+DAG de extraccion incremental del dominio comercio_exterior.
 """
 
 from datetime import timedelta
@@ -31,8 +31,8 @@ DEFAULT_ARGS = {
 
 
 @dag(
-    dag_id="fase1_pipeline_retail",
-    description="Pipeline incremental Retail - Grupo 13",
+    dag_id="fase1_pipeline_comercio_exterior",
+    description="Pipeline incremental comercio_exterior - Grupo 13",
     start_date=pendulum.datetime(
         2026, 12, 1, tz="America/Guatemala"
     ),
@@ -40,7 +40,7 @@ DEFAULT_ARGS = {
     catchup=False,
     max_active_runs=1,
     default_args=DEFAULT_ARGS,
-    tags=["fase1", "retail", "grupo13", "etl"],
+    tags=["fase1", "comercio_exterior", "grupo13", "etl"],
 )
 def fase1_pipeline():
 
@@ -189,4 +189,4 @@ def fase1_pipeline():
     inicio >> lote >> verificacion
 
 
-dag_retail = fase1_pipeline()
+dag_comercio_exterior = fase1_pipeline()
