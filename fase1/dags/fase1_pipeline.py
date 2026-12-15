@@ -6,12 +6,14 @@ DAG de extraccion incremental del dominio comercio_exterior.
 
 from datetime import timedelta
 from pathlib import Path
+import csv
 
 import logging
 import pendulum
 
 from airflow.sdk import dag, task, get_current_context
 from airflow.providers.postgres.hooks.postgres import PostgresHook
+from psycopg2.extras import execute_values
 
 from ingesta import ingerir, TABLAS
 
@@ -21,6 +23,7 @@ LOG = logging.getLogger(__name__)
 SQL_DIR = Path("/opt/airflow/sql")
 TRANSFORM_SQL_DIR = Path("/opt/airflow/transformacion")
 CALIDAD_SQL_DIR = Path("/opt/airflow/calidad")
+DATOS_DIR = Path("/opt/airflow/datos")
 
 TRANSFORM_SCRIPTS = [
     "01_staging.sql",
@@ -198,6 +201,58 @@ def fase1_pipeline():
         return resumen
 
     @task
+    def cargar_metas():
+
+        ruta = DATOS_DIR / "metas.csv"
+        hook = PostgresHook(postgres_conn_id="dw_postgres")
+
+        hook.run(
+            """
+            CREATE TABLE IF NOT EXISTS raw.metas (
+              mes          date           NOT NULL,
+              capitulo     varchar(60)    NOT NULL,
+              meta_fob_usd numeric(16,2)  NOT NULL,
+              _lote_id     text           NOT NULL DEFAULT 'manual',
+              _fecha_extraccion timestamptz NOT NULL DEFAULT clock_timestamp()
+            )
+            """,
+            autocommit=True,
+        )
+
+        if not ruta.is_file():
+            LOG.warning("No existe %s; se omite carga de metas", ruta)
+            return {"estado": "OMITIDO", "motivo": "archivo no encontrado", "filas": 0}
+
+        with ruta.open("r", encoding="utf-8", newline="") as fh:
+            lector = csv.DictReader(fh)
+            filas = []
+            for fila in lector:
+                mes = (fila.get("mes") or "").strip()
+                capitulo = (fila.get("capitulo") or "").strip()
+                meta = (fila.get("meta_fob_usd") or "").strip()
+                if not mes or not capitulo or not meta:
+                    continue
+                filas.append((mes, capitulo, meta, "metas_csv"))
+
+        with hook.get_conn() as conn:
+            with conn.cursor() as cur:
+                cur.execute("TRUNCATE TABLE raw.metas")
+                if filas:
+                    execute_values(
+                        cur,
+                        """
+                        INSERT INTO raw.metas (mes, capitulo, meta_fob_usd, _lote_id)
+                        VALUES %s
+                        """,
+                        filas,
+                        page_size=1000,
+                    )
+            conn.commit()
+
+        LOG.info("Metas cargadas: %s filas", len(filas))
+        return {"estado": "EXITOSO", "filas": len(filas)}
+
+    @task
     def ejecutar_transformacion():
 
         hook = PostgresHook(
@@ -269,11 +324,13 @@ def fase1_pipeline():
 
     verificacion = verificar_ingesta(lote)
 
+    metas = cargar_metas()
+
     transformacion = ejecutar_transformacion()
 
     calidad = ejecutar_calidad()
 
-    inicio >> lote >> verificacion >> transformacion >> calidad
+    inicio >> lote >> verificacion >> metas >> transformacion >> calidad
 
 
 dag_comercio_exterior = fase1_pipeline()
