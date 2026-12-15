@@ -60,7 +60,9 @@ SELECT
     COUNT(f.linea_id)                    AS lineas,
     COALESCE(SUM(f.valor_fob_usd), 0)    AS valor_fob_usd
 FROM marts.dim_empresa e
-LEFT JOIN marts.fact_operacion_comercio f ON f.empresa_sk = e.empresa_sk
+LEFT JOIN marts.fact_operacion_comercio f
+    ON f.empresa_sk = e.empresa_sk
+   AND f.tipo_operacion = 'Exportación'
 WHERE e.empresa_id IN (
     SELECT empresa_id FROM marts.dim_empresa GROUP BY empresa_id HAVING COUNT(*) > 1
 )

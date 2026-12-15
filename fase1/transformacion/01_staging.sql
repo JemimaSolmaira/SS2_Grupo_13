@@ -148,3 +148,91 @@ FROM (
            ORDER BY actualizado_en DESC, _fecha_extraccion DESC, _lote_id DESC) AS rn
   FROM raw.declaracion_linea r) x
 WHERE rn = 1;
+
+CREATE OR REPLACE VIEW staging.stg_empresa_historico AS
+WITH base AS (
+    SELECT id AS empresa_id,
+           TRIM(codigo) AS codigo,
+           INITCAP(TRIM(razon_social)) AS razon_social,
+           municipio_id AS municipio_id,
+           INITCAP(TRIM(tamano)) AS tamano,
+           INITCAP(TRIM(sector)) AS sector,
+           actualizado_en, _fecha_extraccion, _lote_id,
+           GREATEST(DATE '2024-01-01',
+             (actualizado_en AT TIME ZONE 'America/Guatemala')::date) AS dia
+    FROM raw.empresa
+), orden AS (
+    SELECT *,
+           ROW_NUMBER() OVER (PARTITION BY empresa_id
+             ORDER BY actualizado_en, _fecha_extraccion, _lote_id) AS primero,
+           ROW_NUMBER() OVER (PARTITION BY empresa_id, dia
+             ORDER BY actualizado_en DESC, _fecha_extraccion DESC, _lote_id DESC) AS ultimo_dia
+    FROM base
+), candidatos AS (
+    SELECT empresa_id, codigo, razon_social, municipio_id, tamano, sector, DATE '2024-01-01' AS desde, 0 AS prioridad
+    FROM orden WHERE primero = 1
+    UNION ALL
+    SELECT empresa_id, codigo, razon_social, municipio_id, tamano, sector, dia AS desde, 1 AS prioridad
+    FROM orden WHERE ultimo_dia = 1
+), por_fecha AS (
+    SELECT *, ROW_NUMBER() OVER (PARTITION BY empresa_id, desde ORDER BY prioridad DESC) AS rn
+    FROM candidatos
+), comparados AS (
+    SELECT *, LAG(tamano) OVER (PARTITION BY empresa_id ORDER BY desde) AS anterior,
+           ROW_NUMBER() OVER (PARTITION BY empresa_id ORDER BY desde) AS posicion
+    FROM por_fecha WHERE rn = 1
+), cambios AS (
+    SELECT * FROM comparados
+    WHERE posicion = 1 OR tamano IS DISTINCT FROM anterior
+), vigencias AS (
+    SELECT *, LEAD(desde) OVER (PARTITION BY empresa_id ORDER BY desde) AS siguiente
+    FROM cambios
+)
+SELECT empresa_id, codigo, razon_social, municipio_id, tamano, sector, desde AS vigente_desde,
+       COALESCE(siguiente, DATE '9999-12-31') AS vigente_hasta,
+       siguiente IS NULL AS es_actual
+FROM vigencias;
+
+-- pais: historial diario de cambios observados en RAW.
+CREATE OR REPLACE VIEW staging.stg_pais_historico AS
+WITH base AS (
+    SELECT id AS pais_id,
+           UPPER(TRIM(codigo_iso)) AS codigo_iso,
+           INITCAP(TRIM(nombre)) AS nombre,
+           INITCAP(TRIM(region)) AS region,
+           TRIM(acuerdo_comercial) AS acuerdo_comercial,
+           actualizado_en, _fecha_extraccion, _lote_id,
+           GREATEST(DATE '2024-01-01',
+             (actualizado_en AT TIME ZONE 'America/Guatemala')::date) AS dia
+    FROM raw.pais
+), orden AS (
+    SELECT *,
+           ROW_NUMBER() OVER (PARTITION BY pais_id
+             ORDER BY actualizado_en, _fecha_extraccion, _lote_id) AS primero,
+           ROW_NUMBER() OVER (PARTITION BY pais_id, dia
+             ORDER BY actualizado_en DESC, _fecha_extraccion DESC, _lote_id DESC) AS ultimo_dia
+    FROM base
+), candidatos AS (
+    SELECT pais_id, codigo_iso, nombre, region, acuerdo_comercial, DATE '2024-01-01' AS desde, 0 AS prioridad
+    FROM orden WHERE primero = 1
+    UNION ALL
+    SELECT pais_id, codigo_iso, nombre, region, acuerdo_comercial, dia AS desde, 1 AS prioridad
+    FROM orden WHERE ultimo_dia = 1
+), por_fecha AS (
+    SELECT *, ROW_NUMBER() OVER (PARTITION BY pais_id, desde ORDER BY prioridad DESC) AS rn
+    FROM candidatos
+), comparados AS (
+    SELECT *, LAG(acuerdo_comercial) OVER (PARTITION BY pais_id ORDER BY desde) AS anterior,
+           ROW_NUMBER() OVER (PARTITION BY pais_id ORDER BY desde) AS posicion
+    FROM por_fecha WHERE rn = 1
+), cambios AS (
+    SELECT * FROM comparados
+    WHERE posicion = 1 OR acuerdo_comercial IS DISTINCT FROM anterior
+), vigencias AS (
+    SELECT *, LEAD(desde) OVER (PARTITION BY pais_id ORDER BY desde) AS siguiente
+    FROM cambios
+)
+SELECT pais_id, codigo_iso, nombre, region, acuerdo_comercial, desde AS vigente_desde,
+       COALESCE(siguiente, DATE '9999-12-31') AS vigente_hasta,
+       siguiente IS NULL AS es_actual
+FROM vigencias;
