@@ -1,0 +1,105 @@
+mes,capitulo,meta_fob_usd
+2026-12-01,07 Hortalizas,324600.00
+2027-01-01,07 Hortalizas,325900.00
+2027-02-01,07 Hortalizas,327300.00
+2027-03-01,07 Hortalizas,328600.00
+2027-04-01,07 Hortalizas,329900.00
+2027-05-01,07 Hortalizas,331300.00
+2027-06-01,07 Hortalizas,332600.00
+2027-07-01,07 Hortalizas,334000.00
+2027-08-01,07 Hortalizas,335300.00
+2027-09-01,07 Hortalizas,336700.00
+2027-10-01,07 Hortalizas,338100.00
+2027-11-01,07 Hortalizas,339500.00
+2027-12-01,07 Hortalizas,340800.00
+2026-12-01,08 Frutas,473700.00
+2027-01-01,08 Frutas,475700.00
+2027-02-01,08 Frutas,477600.00
+2027-03-01,08 Frutas,479600.00
+2027-04-01,08 Frutas,481500.00
+2027-05-01,08 Frutas,483500.00
+2027-06-01,08 Frutas,485400.00
+2027-07-01,08 Frutas,487400.00
+2027-08-01,08 Frutas,489400.00
+2027-09-01,08 Frutas,491400.00
+2027-10-01,08 Frutas,493400.00
+2027-11-01,08 Frutas,495400.00
+2027-12-01,08 Frutas,497400.00
+2026-12-01,"09 Café, té y especias",3477500.00
+2027-01-01,"09 Café, té y especias",3491700.00
+2027-02-01,"09 Café, té y especias",3505900.00
+2027-03-01,"09 Café, té y especias",3520200.00
+2027-04-01,"09 Café, té y especias",3534500.00
+2027-05-01,"09 Café, té y especias",3548900.00
+2027-06-01,"09 Café, té y especias",3563400.00
+2027-07-01,"09 Café, té y especias",3577900.00
+2027-08-01,"09 Café, té y especias",3592500.00
+2027-09-01,"09 Café, té y especias",3607100.00
+2027-10-01,"09 Café, té y especias",3621800.00
+2027-11-01,"09 Café, té y especias",3636600.00
+2027-12-01,"09 Café, té y especias",3651400.00
+2026-12-01,15 Grasas y aceites,226200.00
+2027-01-01,15 Grasas y aceites,227100.00
+2027-02-01,15 Grasas y aceites,228000.00
+2027-03-01,15 Grasas y aceites,229000.00
+2027-04-01,15 Grasas y aceites,229900.00
+2027-05-01,15 Grasas y aceites,230800.00
+2027-06-01,15 Grasas y aceites,231800.00
+2027-07-01,15 Grasas y aceites,232700.00
+2027-08-01,15 Grasas y aceites,233700.00
+2027-09-01,15 Grasas y aceites,234600.00
+2027-10-01,15 Grasas y aceites,235600.00
+2027-11-01,15 Grasas y aceites,236500.00
+2027-12-01,15 Grasas y aceites,237500.00
+2026-12-01,17 Azúcares,99400.00
+2027-01-01,17 Azúcares,99800.00
+2027-02-01,17 Azúcares,100200.00
+2027-03-01,17 Azúcares,100600.00
+2027-04-01,17 Azúcares,101000.00
+2027-05-01,17 Azúcares,101400.00
+2027-06-01,17 Azúcares,101900.00
+2027-07-01,17 Azúcares,102300.00
+2027-08-01,17 Azúcares,102700.00
+2027-09-01,17 Azúcares,103100.00
+2027-10-01,17 Azúcares,103500.00
+2027-11-01,17 Azúcares,104000.00
+2027-12-01,17 Azúcares,104400.00
+2026-12-01,21 Preparaciones diversas,391100.00
+2027-01-01,21 Preparaciones diversas,392700.00
+2027-02-01,21 Preparaciones diversas,394300.00
+2027-03-01,21 Preparaciones diversas,395900.00
+2027-04-01,21 Preparaciones diversas,397500.00
+2027-05-01,21 Preparaciones diversas,399100.00
+2027-06-01,21 Preparaciones diversas,400700.00
+2027-07-01,21 Preparaciones diversas,402400.00
+2027-08-01,21 Preparaciones diversas,404000.00
+2027-09-01,21 Preparaciones diversas,405600.00
+2027-10-01,21 Preparaciones diversas,407300.00
+2027-11-01,21 Preparaciones diversas,409000.00
+2027-12-01,21 Preparaciones diversas,410600.00
+2026-12-01,30 Productos farmacéuticos,10646800.00
+2027-01-01,30 Productos farmacéuticos,10690200.00
+2027-02-01,30 Productos farmacéuticos,10733700.00
+2027-03-01,30 Productos farmacéuticos,10777400.00
+2027-04-01,30 Productos farmacéuticos,10821300.00
+2027-05-01,30 Productos farmacéuticos,10865400.00
+2027-06-01,30 Productos farmacéuticos,10909700.00
+2027-07-01,30 Productos farmacéuticos,10954100.00
+2027-08-01,30 Productos farmacéuticos,10998800.00
+2027-09-01,30 Productos farmacéuticos,11043600.00
+2027-10-01,30 Productos farmacéuticos,11088600.00
+2027-11-01,30 Productos farmacéuticos,11133800.00
+2027-12-01,30 Productos farmacéuticos,11179100.00
+2026-12-01,61 Prendas de punto,9598000.00
+2027-01-01,61 Prendas de punto,9637100.00
+2027-02-01,61 Prendas de punto,9676400.00
+2027-03-01,61 Prendas de punto,9715800.00
+2027-04-01,61 Prendas de punto,9755400.00
+2027-05-01,61 Prendas de punto,9795200.00
+2027-06-01,61 Prendas de punto,9835100.00
+2027-07-01,61 Prendas de punto,9875100.00
+2027-08-01,61 Prendas de punto,9915400.00
+2027-09-01,61 Prendas de punto,9955800.00
+2027-10-01,61 Prendas de punto,9996300.00
+2027-11-01,61 Prendas de punto,10037000.00
+2027-12-01,61 Prendas de punto,10077900.00

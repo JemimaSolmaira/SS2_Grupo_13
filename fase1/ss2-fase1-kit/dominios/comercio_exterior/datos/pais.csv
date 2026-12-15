@@ -1,0 +1,21 @@
+id,codigo_iso,nombre,region,acuerdo_comercial,creado_en,actualizado_en
+1,USA,Estados Unidos,Norteamérica,CAFTA-DR,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+2,MEX,México,Norteamérica,TLC México,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+3,SLV,El Salvador,Centroamérica,MCCA,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+4,HND,Honduras,Centroamérica,MCCA,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+5,NIC,Nicaragua,Centroamérica,MCCA,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+6,CRI,Costa Rica,Centroamérica,MCCA,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+7,PAN,Panamá,Centroamérica,TLC Panamá,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+8,CHN,China,Asia,Ninguno,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+9,JPN,Japón,Asia,Ninguno,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+10,KOR,Corea del Sur,Asia,TLC Corea,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+11,TWN,Taiwán,Asia,TLC Taiwán,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+12,DEU,Alemania,Europa,AdA UE,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+13,ESP,España,Europa,AdA UE,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+14,NLD,Países Bajos,Europa,AdA UE,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+15,COL,Colombia,Sudamérica,TLC Colombia,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+16,BRA,Brasil,Sudamérica,Ninguno,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+17,CAN,Canadá,Norteamérica,Ninguno,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+18,DOM,República Dominicana,Caribe,CAFTA-DR,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+19,CHL,Chile,Sudamérica,TLC Chile,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+20,IND,India,Asia,Ninguno,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06

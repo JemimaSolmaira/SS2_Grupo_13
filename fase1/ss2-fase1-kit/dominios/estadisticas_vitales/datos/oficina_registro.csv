@@ -1,0 +1,53 @@
+id,codigo,nombre,municipio_id,tipo,modalidad,creado_en,actualizado_en
+1,RN-001,Registro Civil de Guatemala,1,Urbana,Digital,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+2,RN-002,Registro Civil de Mixco,2,Urbana,Digital,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+3,RN-003,Registro Civil de Villa Nueva,3,Urbana,Digital,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+4,RN-004,Registro Civil de San Miguel Petapa,4,Urbana,Digital,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+5,RN-005,Registro Civil de Cobán,5,Urbana,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+6,RN-006,Registro Civil de San Pedro Carchá,6,Urbana,Digital,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+7,RN-007,Registro Civil de Chisec,7,Urbana,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+8,RN-008,Registro Civil de Salamá,8,Rural,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+9,RN-009,Registro Civil de Rabinal,9,Urbana,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+10,RN-010,Registro Civil de Guastatoya,10,Rural,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+11,RN-011,Registro Civil de Sanarate,11,Urbana,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+12,RN-012,Registro Civil de Puerto Barrios,12,Rural,Digital,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+13,RN-013,Registro Civil de Morales,13,Urbana,Digital,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+14,RN-014,Registro Civil de Livingston,14,Rural,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+15,RN-015,Registro Civil de Zacapa,15,Rural,Digital,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+16,RN-016,Registro Civil de Gualán,16,Rural,Digital,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+17,RN-017,Registro Civil de Chiquimula,17,Rural,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+18,RN-018,Registro Civil de Esquipulas,18,Urbana,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+19,RN-019,Registro Civil de Cuilapa,19,Rural,Digital,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+20,RN-020,Registro Civil de Chiquimulilla,20,Rural,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+21,RN-021,Registro Civil de Jalapa,21,Rural,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+22,RN-022,Registro Civil de Monjas,22,Rural,Digital,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+23,RN-023,Registro Civil de Jutiapa,23,Urbana,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+24,RN-024,Registro Civil de Asunción Mita,24,Rural,Digital,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+25,RN-025,Registro Civil de Antigua Guatemala,25,Rural,Digital,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+26,RN-026,Registro Civil de Sumpango,26,Urbana,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+27,RN-027,Registro Civil de Chimaltenango,27,Urbana,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+28,RN-028,Registro Civil de Tecpán Guatemala,28,Rural,Digital,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+29,RN-029,Registro Civil de Escuintla,29,Urbana,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+30,RN-030,Registro Civil de Santa Lucía Cotzumalguapa,30,Rural,Digital,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+31,RN-031,Registro Civil de Puerto San José,31,Urbana,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+32,RN-032,Registro Civil de Sololá,32,Rural,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+33,RN-033,Registro Civil de Panajachel,33,Rural,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+34,RN-034,Registro Civil de Totonicapán,34,Rural,Digital,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+35,RN-035,Registro Civil de Momostenango,35,Rural,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+36,RN-036,Registro Civil de Quetzaltenango,36,Urbana,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+37,RN-037,Registro Civil de Coatepeque,37,Urbana,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+38,RN-038,Registro Civil de Salcajá,38,Urbana,Digital,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+39,RN-039,Registro Civil de Mazatenango,39,Rural,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+40,RN-040,Registro Civil de Chicacao,40,Rural,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+41,RN-041,Registro Civil de Retalhuleu,41,Urbana,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+42,RN-042,Registro Civil de Champerico,42,Rural,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+43,RN-043,Registro Civil de San Marcos,43,Urbana,Digital,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+44,RN-044,Registro Civil de Malacatán,44,Urbana,Digital,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+45,RN-045,Registro Civil de Huehuetenango,45,Urbana,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+46,RN-046,Registro Civil de Chiantla,46,Urbana,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+47,RN-047,Registro Civil de La Democracia,47,Urbana,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+48,RN-048,Registro Civil de Santa Cruz del Quiché,48,Urbana,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+49,RN-049,Registro Civil de Chichicastenango,49,Urbana,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+50,RN-050,Registro Civil de Flores,50,Urbana,Digital,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+51,RN-051,Registro Civil de San Benito,51,Urbana,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+52,RN-052,Registro Civil de Sayaxché,52,Rural,Presencial,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06

@@ -1,0 +1,91 @@
+id,codigo,nombre,municipio_id,sector,area,jornada,creado_en,actualizado_en
+1,0101-0001,Liceo Guatemala 1,1,Cooperativa,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+2,2102-0002,Colegio Chichicastenango 2,49,Oficial,Rural,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+3,0801-0003,Instituto Cuilapa 3,19,Oficial,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+4,0101-0004,EOUM Guatemala 4,1,Privado,Urbana,Vespertina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+5,0901-0005,INEB Jalapa 5,21,Cooperativa,Rural,Vespertina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+6,1602-0006,EOUM Coatepeque 6,37,Oficial,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+7,1301-0007,Instituto Escuintla 7,29,Privado,Rural,Vespertina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+8,1002-0008,Instituto Asunción Mita 8,24,Cooperativa,Rural,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+9,2002-0009,INEB Chiantla 9,46,Oficial,Urbana,Doble,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+10,1902-0010,INEB Malacatán 10,44,Privado,Urbana,Vespertina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+11,0101-0011,EOUM Guatemala 11,1,Municipal,Urbana,Doble,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+12,0104-0012,Instituto San Miguel Petapa 12,4,Oficial,Urbana,Doble,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+13,2203-0013,EOUM Sayaxché 13,52,Cooperativa,Rural,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+14,2102-0014,EOUM Chichicastenango 14,49,Oficial,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+15,2101-0015,EORM Santa Cruz del Quiché 15,48,Cooperativa,Rural,Vespertina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+16,0102-0016,Instituto Mixco 16,2,Oficial,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+17,1502-0017,Liceo Momostenango 17,35,Privado,Rural,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+18,1602-0018,EOUM Coatepeque 18,37,Oficial,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+19,1502-0019,EOUM Momostenango 19,35,Oficial,Rural,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+20,1402-0020,Liceo Panajachel 20,33,Oficial,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+21,0701-0021,Colegio Chiquimula 21,17,Oficial,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+22,2101-0022,Colegio Santa Cruz del Quiché 22,48,Oficial,Urbana,Vespertina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+23,0601-0023,INEB Zacapa 23,15,Oficial,Rural,Vespertina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+24,1102-0024,Instituto Sumpango 24,26,Privado,Rural,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+25,1902-0025,INEB Malacatán 25,44,Oficial,Rural,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+26,1401-0026,EOUM Sololá 26,32,Privado,Rural,Doble,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+27,2203-0027,INEB Sayaxché 27,52,Oficial,Rural,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+28,0104-0028,EOUM San Miguel Petapa 28,4,Municipal,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+29,1201-0029,EORM Chimaltenango 29,27,Oficial,Urbana,Doble,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+30,0103-0030,INEB Villa Nueva 30,3,Privado,Urbana,Vespertina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+31,1402-0031,EOUM Panajachel 31,33,Privado,Urbana,Vespertina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+32,2001-0032,Liceo Huehuetenango 32,45,Oficial,Rural,Doble,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+33,0103-0033,Instituto Villa Nueva 33,3,Oficial,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+34,0801-0034,EOUM Cuilapa 34,19,Privado,Rural,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+35,1602-0035,Liceo Coatepeque 35,37,Oficial,Rural,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+36,2101-0036,INEB Santa Cruz del Quiché 36,48,Oficial,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+37,1602-0037,EORM Coatepeque 37,37,Privado,Rural,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+38,0702-0038,Colegio Esquipulas 38,18,Privado,Urbana,Vespertina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+39,0702-0039,Instituto Esquipulas 39,18,Privado,Rural,Vespertina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+40,1801-0040,Instituto Retalhuleu 40,41,Oficial,Urbana,Nocturna,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+41,2202-0041,INEB San Benito 41,51,Oficial,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+42,1202-0042,INEB Tecpán Guatemala 42,28,Oficial,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+43,0702-0043,INEB Esquipulas 43,18,Oficial,Rural,Vespertina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+44,0101-0044,Instituto Guatemala 44,1,Privado,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+45,0901-0045,EORM Jalapa 45,21,Privado,Rural,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+46,0202-0046,Instituto San Pedro Carchá 46,6,Oficial,Rural,Vespertina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+47,0103-0047,INEB Villa Nueva 47,3,Oficial,Urbana,Doble,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+48,2101-0048,Colegio Santa Cruz del Quiché 48,48,Privado,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+49,1902-0049,Instituto Malacatán 49,44,Oficial,Rural,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+50,2001-0050,INEB Huehuetenango 50,45,Oficial,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+51,1603-0051,Liceo Salcajá 51,38,Oficial,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+52,1401-0052,Liceo Sololá 52,32,Privado,Rural,Doble,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+53,0104-0053,Liceo San Miguel Petapa 53,4,Municipal,Urbana,Doble,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+54,1101-0054,EORM Antigua Guatemala 54,25,Privado,Rural,Nocturna,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+55,0802-0055,Liceo Chiquimulilla 55,20,Privado,Rural,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+56,1303-0056,EORM Puerto San José 56,31,Privado,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+57,2102-0057,EORM Chichicastenango 57,49,Privado,Urbana,Vespertina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+58,1603-0058,EORM Salcajá 58,38,Oficial,Rural,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+59,0104-0059,Colegio San Miguel Petapa 59,4,Oficial,Urbana,Vespertina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+60,0102-0060,EORM Mixco 60,2,Privado,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+61,0104-0061,Colegio San Miguel Petapa 61,4,Privado,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+62,2002-0062,Colegio Chiantla 62,46,Privado,Urbana,Nocturna,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+63,0101-0063,EOUM Guatemala 63,1,Privado,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+64,0104-0064,Instituto San Miguel Petapa 64,4,Privado,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+65,0101-0065,INEB Guatemala 65,1,Oficial,Urbana,Vespertina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+66,0502-0066,EORM Morales 66,13,Oficial,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+67,0101-0067,INEB Guatemala 67,1,Privado,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+68,0102-0068,Colegio Mixco 68,2,Oficial,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+69,1902-0069,EOUM Malacatán 69,44,Oficial,Rural,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+70,0104-0070,Instituto San Miguel Petapa 70,4,Oficial,Urbana,Vespertina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+71,1303-0071,EOUM Puerto San José 71,31,Oficial,Rural,Vespertina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+72,1701-0072,Colegio Mazatenango 72,39,Oficial,Rural,Doble,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+73,1701-0073,INEB Mazatenango 73,39,Privado,Rural,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+74,0301-0074,Colegio Salamá 74,8,Oficial,Rural,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+75,0101-0075,EORM Guatemala 75,1,Privado,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+76,1201-0076,Instituto Chimaltenango 76,27,Privado,Urbana,Doble,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+77,0104-0077,Instituto San Miguel Petapa 77,4,Oficial,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+78,1001-0078,Colegio Jutiapa 78,23,Oficial,Rural,Doble,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+79,0101-0079,Instituto Guatemala 79,1,Oficial,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+80,0103-0080,INEB Villa Nueva 80,3,Privado,Urbana,Vespertina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+81,1902-0081,INEB Malacatán 81,44,Oficial,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+82,0102-0082,EORM Mixco 82,2,Cooperativa,Urbana,Vespertina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+83,1602-0083,EOUM Coatepeque 83,37,Privado,Rural,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+84,0101-0084,Colegio Guatemala 84,1,Oficial,Urbana,Vespertina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+85,1202-0085,INEB Tecpán Guatemala 85,28,Oficial,Rural,Doble,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+86,1002-0086,Instituto Asunción Mita 86,24,Privado,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+87,1601-0087,EOUM Quetzaltenango 87,36,Privado,Rural,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+88,0102-0088,EOUM Mixco 88,2,Oficial,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+89,2101-0089,EORM Santa Cruz del Quiché 89,48,Privado,Urbana,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+90,0503-0090,INEB Livingston 90,14,Oficial,Rural,Matutina,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06

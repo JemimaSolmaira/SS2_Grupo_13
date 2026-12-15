@@ -1,0 +1,25 @@
+# Credenciales
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Airflow
+logs/
+*.log
+airflow.cfg
+airflow.db
+
+# Editores
+.vscode/
+.idea/
+
+# Archivos temporales
+*.tmp
+
+# Guia personal (no subir)
+GUIA_Integrante02_Fase1_comercio_exterior.md

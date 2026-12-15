@@ -1,0 +1,27 @@
+id,codigo,nombre,municipio_id,altitud_m,tipo,activa,creado_en,actualizado_en
+1,INS-001,Estación San Pedro Carchá,6,2300,Automática,true,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+2,INS-002,Estación Sumpango,26,5,Convencional,true,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+3,INS-003,Estación Guatemala,1,900,Convencional,true,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+4,INS-004,Estación Totonicapán,34,1500,Convencional,true,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+5,INS-005,Estación Sayaxché,52,2500,Automática,true,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+6,INS-006,Estación Malacatán,44,300,Convencional,true,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+7,INS-007,Estación Mazatenango,39,2300,Convencional,true,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+8,INS-008,Estación Chisec,7,900,Automática,true,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+9,INS-009,Estación Monjas,22,1500,Convencional,true,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+10,INS-010,Estación Rabinal,9,1800,Convencional,true,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+11,INS-011,Estación San Benito,51,1500,Automática,true,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+12,INS-012,Estación Huehuetenango,45,2300,Automática,true,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+13,INS-013,Estación Mixco,2,900,Convencional,true,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+14,INS-014,Estación Puerto San José,31,2300,Convencional,true,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+15,INS-015,Estación Santa Cruz del Quiché,48,1500,Convencional,true,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+16,INS-016,Estación Momostenango,35,5,Convencional,true,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+17,INS-017,Estación Flores,50,40,Convencional,true,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+18,INS-018,Estación Puerto Barrios,12,5,Convencional,true,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+19,INS-019,Estación Coatepeque,37,2300,Convencional,true,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+20,INS-020,Estación Morales,13,1800,Automática,true,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+21,INS-021,Estación Guastatoya,10,5,Automática,true,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+22,INS-022,Estación Santa Lucía Cotzumalguapa,30,1500,Convencional,true,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+23,INS-023,Estación Chiquimula,17,2300,Convencional,true,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+24,INS-024,Estación Asunción Mita,24,900,Convencional,true,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+25,INS-025,Estación Cobán,5,300,Convencional,true,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+26,INS-026,Estación Sololá,32,40,Automática,true,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06

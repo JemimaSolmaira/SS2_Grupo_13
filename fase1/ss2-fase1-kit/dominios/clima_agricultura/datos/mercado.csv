@@ -1,0 +1,6 @@
+id,nombre,municipio_id,tipo,creado_en,actualizado_en
+1,La Terminal,1,Mayorista,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+2,CENMA,1,Mayorista,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+3,Mercado La Democracia,36,Minorista,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+4,Mercado Central de Cobán,5,Minorista,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+5,Mercado de Mazatenango,41,Minorista,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06

@@ -1,0 +1,14 @@
+id,codigo_cie10,descripcion,capitulo,creado_en,actualizado_en
+1,I21,Infarto agudo de miocardio,IX Enfermedades del sistema circulatorio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+2,I64,Accidente vascular encefálico,IX Enfermedades del sistema circulatorio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+3,E11,Diabetes mellitus tipo 2,IV Enfermedades endocrinas,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+4,J18,"Neumonía, organismo no especificado",X Enfermedades del sistema respiratorio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+5,J44,Enfermedad pulmonar obstructiva crónica,X Enfermedades del sistema respiratorio,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+6,K74,Fibrosis y cirrosis del hígado,XI Enfermedades del sistema digestivo,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+7,N18,Enfermedad renal crónica,XIV Enfermedades del sistema genitourinario,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+8,A09,Diarrea y gastroenteritis de presunto origen infeccioso,I Enfermedades infecciosas,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+9,C16,Tumor maligno del estómago,II Neoplasias,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+10,C22,Tumor maligno del hígado,II Neoplasias,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+11,P07,Trastornos relacionados con gestación corta y bajo peso,XVI Afecciones perinatales,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+12,V89,Accidente de vehículo de motor,XX Causas externas,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
+13,R99,Causa mal definida o no especificada,XVIII Síntomas y signos mal definidos,2023-06-01 08:00:00-06,2023-06-01 08:00:00-06
