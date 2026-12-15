@@ -16,6 +16,7 @@ from airflow.providers.postgres.hooks.postgres import PostgresHook
 from psycopg2.extras import execute_values
 
 from ingesta import ingerir, TABLAS
+from dlt_banco_mundial import cargar_indicadores_banco_mundial
 
 
 LOG = logging.getLogger(__name__)
@@ -253,6 +254,19 @@ def fase1_pipeline():
         return {"estado": "EXITOSO", "filas": len(filas)}
 
     @task
+    def cargar_api_banco_mundial():
+        """Variante 2 (dlt): indicadores Banco Mundial -> raw_api en el DW."""
+        try:
+            resultado = cargar_indicadores_banco_mundial()
+        except Exception as exc:
+            # No tumbar el DAG completo por falta de internet/paquete en entorno local.
+            LOG.warning("Carga dlt Banco Mundial omitida/fallida: %s", exc)
+            return {"estado": "OMITIDO", "error": str(exc)}
+
+        LOG.info("Carga dlt Banco Mundial: %s", resultado)
+        return {"estado": "EXITOSO", "detalle": str(resultado)}
+
+    @task
     def ejecutar_transformacion():
 
         hook = PostgresHook(
@@ -326,11 +340,13 @@ def fase1_pipeline():
 
     metas = cargar_metas()
 
+    api = cargar_api_banco_mundial()
+
     transformacion = ejecutar_transformacion()
 
     calidad = ejecutar_calidad()
 
-    inicio >> lote >> verificacion >> metas >> transformacion >> calidad
+    inicio >> lote >> verificacion >> metas >> api >> transformacion >> calidad
 
 
 dag_comercio_exterior = fase1_pipeline()
