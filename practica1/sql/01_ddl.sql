@@ -95,6 +95,21 @@ CREATE TABLE dw.dim_empleado (
 
 
 -- ==========================================
+-- Dimension Markegint
+-- ==========================================
+
+CREATE TABLE dw.dim_campana (
+    campana_sk     SERIAL PRIMARY KEY,
+    campana_codigo VARCHAR(20) NOT NULL UNIQUE,
+    nombre        VARCHAR(80) NOT NULL,
+    producto      VARCHAR(50) NOT NULL,
+    fecha_inicio  DATE NOT NULL ,
+    canal         VARCHAR(50) NOT NULL,
+    fecha_final   DATE NOT NULL 
+);
+
+
+-- ==========================================
 -- Dimension Cliente - SCD Tipo 2
 -- ==========================================
 
@@ -147,6 +162,9 @@ CREATE TABLE dw.fact_ventas (
     empleado_sk INT NOT NULL
         REFERENCES dw.dim_empleado (empleado_sk),
 
+    campana_sk INT NOT NULL
+        REFERENCES dw.dim_campana (campana_sk),
+
     ticket_numero VARCHAR(20) NOT NULL,
 
     cantidad INT NOT NULL
@@ -183,6 +201,9 @@ ON dw.fact_ventas (cliente_sk);
 
 CREATE INDEX ix_fact_empleado
 ON dw.fact_ventas (empleado_sk);
+
+CREATE INDEX ix_fact_campana
+ON dw.fact_ventas (campana_sk);
 
 CREATE INDEX ix_fact_ticket
 ON dw.fact_ventas (ticket_numero);

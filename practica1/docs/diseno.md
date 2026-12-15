@@ -29,7 +29,7 @@ Jose Andres de Paz Benito - 202202525
 
 | Proceso | Fecha | Producto | Tienda | Cliente | Empleado | Promoción |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|
-| **Ventas** (implementado) | X | X | X | X | X | |
+| Ventas | X | X | X | X | X | |
 | Inventario | X | X | X | | | |
 | Devoluciones | X | X | X | X | X | |
 | Turnos | X | | X | | X | |
