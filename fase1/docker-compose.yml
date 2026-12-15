@@ -30,6 +30,12 @@ x-airflow-common: &airflow-common
 
     AIRFLOW_CONN_DW_POSTGRES: postgresql://${DW_USER}:${DW_PASSWORD}@dw-db:5432/${DW_DATABASE}
 
+    # Variante 2 (dlt): credenciales DW para pipeline API y paquetes extra
+    DW_USER: ${DW_USER}
+    DW_PASSWORD: ${DW_PASSWORD}
+    DW_DATABASE: ${DW_DATABASE}
+    _PIP_ADDITIONAL_REQUIREMENTS: ${_PIP_ADDITIONAL_REQUIREMENTS:-dlt[postgres]}
+
   volumes:
     - ./dags:/opt/airflow/dags
     - ./logs:/opt/airflow/logs
