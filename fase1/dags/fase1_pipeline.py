@@ -256,13 +256,50 @@ def fase1_pipeline():
     @task
     def cargar_api_banco_mundial():
         """Variante 2 (dlt): indicadores Banco Mundial -> raw_api en el DW."""
+        contexto = get_current_context()
+        lote = contexto["run_id"]
+        hook = PostgresHook(postgres_conn_id="dw_postgres")
+        nombre = "raw_api.indicadores_gt"
+
+        hook.run(
+            """
+            INSERT INTO control.bitacora_cargas(lote, tabla, estado)
+            VALUES (%s, %s, 'EN_PROCESO')
+            ON CONFLICT (lote, tabla) DO UPDATE
+              SET estado='EN_PROCESO', inicio=clock_timestamp(), fin=NULL, mensaje_error=NULL
+            """,
+            parameters=(lote, nombre),
+            autocommit=True,
+        )
+
         try:
             resultado = cargar_indicadores_banco_mundial()
         except Exception as exc:
             # No tumbar el DAG completo por falta de internet/paquete en entorno local.
             LOG.warning("Carga dlt Banco Mundial omitida/fallida: %s", exc)
+            hook.run(
+                """
+                UPDATE control.bitacora_cargas
+                SET estado='OMITIDO', fin=clock_timestamp(),
+                    filas_extraidas=0, filas_cargadas=0, filas_rechazadas=0,
+                    mensaje_error=%s
+                WHERE lote=%s AND tabla=%s
+                """,
+                parameters=(str(exc)[:500], lote, nombre),
+                autocommit=True,
+            )
             return {"estado": "OMITIDO", "error": str(exc)}
 
+        hook.run(
+            """
+            UPDATE control.bitacora_cargas
+            SET estado='EXITOSO', fin=clock_timestamp(), mensaje_error=NULL,
+                filas_extraidas=0, filas_cargadas=0, filas_rechazadas=0
+            WHERE lote=%s AND tabla=%s
+            """,
+            parameters=(lote, nombre),
+            autocommit=True,
+        )
         LOG.info("Carga dlt Banco Mundial: %s", resultado)
         return {"estado": "EXITOSO", "detalle": str(resultado)}
 
