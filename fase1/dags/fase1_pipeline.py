@@ -19,6 +19,25 @@ from ingesta import ingerir, TABLAS
 LOG = logging.getLogger(__name__)
 
 SQL_DIR = Path("/opt/airflow/sql")
+TRANSFORM_SQL_DIR = Path("/opt/airflow/transformacion")
+CALIDAD_SQL_DIR = Path("/opt/airflow/calidad")
+
+TRANSFORM_SCRIPTS = [
+    "01_staging.sql",
+    "02_marts_ddl.sql",
+    "03_dimensiones.sql",
+    "04_scd2.sql",
+    "05_hechos.sql",
+    "06_metas.sql",
+]
+
+CALIDAD_SCRIPTS = [
+    "01_dimensiones.sql",
+    "02_integridad.sql",
+    "03_categorias.sql",
+    "04_negocio.sql",
+    "05_scd2.sql",
+]
 
 
 DEFAULT_ARGS = {
@@ -178,6 +197,70 @@ def fase1_pipeline():
 
         return resumen
 
+    @task
+    def ejecutar_transformacion():
+
+        hook = PostgresHook(
+            postgres_conn_id="dw_postgres"
+        )
+
+        for archivo in TRANSFORM_SCRIPTS:
+            ruta = TRANSFORM_SQL_DIR / archivo
+            if not ruta.is_file():
+                raise FileNotFoundError(
+                    f"No existe el archivo de transformacion: {ruta}"
+                )
+
+            contenido = ruta.read_text(encoding="utf-8")
+            hook.run(contenido, autocommit=True)
+            LOG.info("Transformacion ejecutada: %s", archivo)
+
+        return {
+            "scripts_ejecutados": TRANSFORM_SCRIPTS,
+            "estado": "EXITOSO",
+        }
+
+    @task
+    def ejecutar_calidad():
+
+        hook = PostgresHook(
+            postgres_conn_id="dw_postgres"
+        )
+
+        resumen = []
+
+        for archivo in CALIDAD_SCRIPTS:
+            ruta = CALIDAD_SQL_DIR / archivo
+            if not ruta.is_file():
+                raise FileNotFoundError(
+                    f"No existe el archivo de calidad: {ruta}"
+                )
+
+            contenido = ruta.read_text(encoding="utf-8")
+            registros = hook.get_records(contenido)
+
+            violaciones_archivo = 0
+            for registro in registros:
+                prueba = registro[0]
+                violaciones = int(registro[1] or 0)
+                violaciones_archivo += violaciones
+                LOG.info("%s | %s = %s", archivo, prueba, violaciones)
+                if violaciones > 0:
+                    raise ValueError(
+                        f"Prueba de calidad fallida en {archivo}: {prueba} ({violaciones})"
+                    )
+
+            resumen.append({
+                "archivo": archivo,
+                "violaciones": violaciones_archivo,
+            })
+
+        return {
+            "scripts_ejecutados": CALIDAD_SCRIPTS,
+            "resultado": resumen,
+            "estado": "EXITOSO",
+        }
+
     # Dependencias entre tareas
 
     inicio = inicializar_esquemas()
@@ -186,7 +269,11 @@ def fase1_pipeline():
 
     verificacion = verificar_ingesta(lote)
 
-    inicio >> lote >> verificacion
+    transformacion = ejecutar_transformacion()
+
+    calidad = ejecutar_calidad()
+
+    inicio >> lote >> verificacion >> transformacion >> calidad
 
 
 dag_comercio_exterior = fase1_pipeline()
