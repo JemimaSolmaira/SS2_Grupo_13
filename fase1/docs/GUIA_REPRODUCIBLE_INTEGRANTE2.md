@@ -13,7 +13,7 @@ Esta guía documenta **qué ya dejé resuelto en el repo** y **qué te toca hace
 - **Transformación SQL completa** (B2-B6): `fase1/transformacion/01_staging.sql` … `06_metas.sql`.
 - **Calidad SQL completa** (B7): `fase1/calidad/01_dimensiones.sql` … `05_scd2.sql`.
 - **Metas**: `fase1/datos/metas.csv` (plantilla alineada a capítulos SAC reales) + carga automática en el DAG (task `cargar_metas`).
-- **Variante 2 (dlt) base**: `fase1/dags/dlt_banco_mundial.py` (indicadores WB GTM -> `raw_api.indicadores_gt`) + task en DAG + consulta de cruce `fase1/analisis/consulta_dlt_banco_mundial.sql`.
+- **Variante 2 (dlt) base**: `fase1/dags/dlt_banco_mundial.py` (indicadores WB GTM -> `raw_api.indicadores_gt`) + task en DAG + consulta de cruce `fase1/analisis/07_cruce_banco_mundial_dlt.sql`.
 - **Docker compose**: `fase1/docker-compose.yml` pasa `DW_*` y `_PIP_ADDITIONAL_REQUIREMENTS` (default `dlt[postgres]`) a los contenedores Airflow.
 - **Docs**: `fase1/docs/diccionario.md`, `fase1/docs/avance_integrante2.md`, y esta guía.
 - **Git**: la guía personal está ignorada (`fase1/.gitignore`).
@@ -253,7 +253,7 @@ docker compose exec dw-db psql -U dw -d datawarehouse -c "SELECT indicador, indi
 
 Ejecuta la consulta de cruce:
 ```bash
-docker compose exec -T dw-db psql -U dw -d datawarehouse -f /dev/stdin < analisis/consulta_dlt_banco_mundial.sql
+docker compose exec -T dw-db psql -U dw -d datawarehouse -f /dev/stdin < analisis/07_cruce_banco_mundial_dlt.sql
 ```
 
 Si `raw_api` no existe: revisa logs de la tarea `cargar_api_banco_mundial` en Airflow (probable falta de internet o paquete dlt). Ver sección 7.
@@ -314,6 +314,6 @@ Si `raw_api` no existe: revisa logs de la tarea `cargar_api_banco_mundial` en Ai
 - Transformación: `fase1/transformacion/01_staging.sql` ... `06_metas.sql`
 - Calidad: `fase1/calidad/01_dimensiones.sql` ... `05_scd2.sql`
 - Datos: `fase1/datos/metas.csv`
-- Consulta dlt: `fase1/analisis/consulta_dlt_banco_mundial.sql`
+- Consulta dlt: `fase1/analisis/07_cruce_banco_mundial_dlt.sql`
 - Docs: `fase1/docs/diccionario.md`, `fase1/docs/avance_integrante2.md`, `fase1/docs/GUIA_REPRODUCIBLE_INTEGRANTE2.md`
 - Compose: `fase1/docker-compose.yml` (proyecto), `fase1/ss2-fase1-kit/docker-compose.yml` (fuente)
