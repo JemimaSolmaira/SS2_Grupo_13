@@ -146,3 +146,41 @@ Tipo de cambio diario. **1 fila = 1 día**.
 | fecha | date | NO | Fecha (natural), UNIQUE. |
 | tasa_referencia | numeric(8,5) | NO | Tasa de referencia (no aditiva). |
 | actualizado_en | timestamptz | NO | Marca de actualización origen. |
+
+---
+
+## Valores aceptados (verificados por `calidad/03_categorias.sql`)
+
+| Tabla.columna | Valores aceptados | Origen de la regla |
+|---|---|---|
+| `fact_operacion_comercio.tipo_operacion` | `Exportación`, `Importación` | Fuente |
+| `fact_operacion_comercio.estado` | `Aceptada`, `Rectificada` | Fuente. El simulador marca `Rectificada` al corregir un FOB; las DUAs anuladas se **borran** físicamente, así que no tienen estado (ver ADR, borrados) |
+| `fact_operacion_comercio.regimen` | `Definitivo`, `Temporal`, `Zona franca` | Fuente |
+| `dim_empresa.tamano` | `Micro`, `Pequeña`, `Mediana`, `Grande` | Fuente (atributo SCD2) |
+| `dim_medio_transporte.medio_transporte` | `Marítimo`, `Terrestre`, `Aéreo`, `Desconocido` | Staging normaliza variantes de escritura; lo no reconocido va a `Desconocido` (`transporte_sk = -1`) |
+| `dim_aduana.tipo` | `Marítima`, `Terrestre`, `Aérea` | Fuente |
+| `dim_pais.acuerdo_comercial` | Texto no vacío (p. ej. `Ninguno`, `Acuerdo de alcance parcial`) | Fuente (atributo SCD2) |
+
+## Unidades y moneda
+
+- Montos `*_usd`: dólares estadounidenses, valor FOB, 2 decimales.
+- `valor_fob_gtq`: quetzales, `ROUND(valor_fob_usd * tasa_cambio, 2)`.
+- `tasa_cambio` / `tasa_referencia`: quetzales por dólar (GTQ/USD) del día de aceptación de la DUA; si ese día no tiene tasa, se usa la última anterior.
+- `peso_neto_kg`: kilogramos; la fuente usa `0` para "sin dato", que staging convierte en `NULL`.
+- `meta_fob_usd`: dólares, meta mensual; ver supuestos en `README.md`.
+
+## Linaje: de dónde sale cada tabla de marts
+
+| Tabla de marts | Staging de origen | Script | Carga |
+|---|---|---|---|
+| `dim_fecha` | (generada) | `03_dimensiones.sql` | `generate_series` 2024-01-01 a 2027-12-31, `ON CONFLICT DO NOTHING` |
+| `dim_geografia` | `stg_municipio` ⨝ `stg_departamento` | `03_dimensiones.sql` | `MERGE` por `municipio_id` (tipo 1) |
+| `dim_producto_sac` | `stg_producto_sac` | `03_dimensiones.sql` | `MERGE` por `producto_id` (tipo 1) |
+| `dim_capitulo_sac` | `stg_producto_sac` (capítulos distintos) | `03_dimensiones.sql` | `MERGE` por `capitulo` (dimensión conformada con metas) |
+| `dim_aduana` | `stg_aduana` | `03_dimensiones.sql` | `MERGE` por `aduana_id` (tipo 1) |
+| `dim_medio_transporte` | `stg_declaracion.medio_transporte` | `03_dimensiones.sql` | `MERGE` por valor normalizado + miembro `Desconocido` |
+| `dim_empresa` | `stg_empresa` | `04_scd2.sql` | 2 `MERGE` (cierra versión / inserta nueva) por cambio de `tamano` |
+| `dim_pais` | `stg_pais` | `04_scd2.sql` | 2 `MERGE` por cambio de `acuerdo_comercial` |
+| `fact_operacion_comercio` | `stg_declaracion_linea` ⨝ `stg_declaracion` ⨝ `stg_tipo_cambio` | `05_hechos.sql` | `MERGE` incremental por `linea_id`, solo filas con `actualizado_origen` mayor al máximo ya cargado |
+| `fact_tipo_cambio` | `stg_tipo_cambio` | `05_hechos.sql` | `MERGE` por `fecha_sk` |
+| `fact_meta_exportacion` | `stg_metas` ← `raw.metas` ← `datos/metas.csv` | `06_metas.sql` | `MERGE` por (`fecha_sk`, `capitulo_sk`) |
