@@ -140,9 +140,13 @@ def fase1_pipeline():
                 estado
             FROM control.bitacora_cargas
             WHERE lote = %s
+            AND tabla = ANY(%s)
             ORDER BY tabla
             """,
-            parameters=(lote,)
+            parameters=(
+                lote,
+                [f"oltp.{tabla}" for tabla in TABLAS]
+            )
         )
 
         tablas_esperadas = {
@@ -275,29 +279,52 @@ def fase1_pipeline():
         try:
             resultado = cargar_indicadores_banco_mundial()
         except Exception as exc:
-            # No tumbar el DAG completo por falta de internet/paquete en entorno local.
-            LOG.warning("Carga dlt Banco Mundial omitida/fallida: %s", exc)
+            LOG.exception(
+                "Error en la carga del Banco Mundial"
+            )
+
             hook.run(
                 """
                 UPDATE control.bitacora_cargas
-                SET estado='OMITIDO', fin=clock_timestamp(),
-                    filas_extraidas=0, filas_cargadas=0, filas_rechazadas=0,
-                    mensaje_error=%s
-                WHERE lote=%s AND tabla=%s
+                SET estado = 'FALLIDO',
+                    fin = clock_timestamp(),
+                    filas_extraidas = 0,
+                    filas_cargadas = 0,
+                    filas_rechazadas = 0,
+                    mensaje_error = %s
+                WHERE lote = %s
+                  AND tabla = %s
                 """,
-                parameters=(str(exc)[:500], lote, nombre),
+                parameters=(
+                    str(exc)[:500],
+                    lote,
+                    nombre
+                ),
                 autocommit=True,
             )
-            return {"estado": "OMITIDO", "error": str(exc)}
+
+            raise
+
 
         hook.run(
             """
             UPDATE control.bitacora_cargas
-            SET estado='EXITOSO', fin=clock_timestamp(), mensaje_error=NULL,
-                filas_extraidas=0, filas_cargadas=0, filas_rechazadas=0
-            WHERE lote=%s AND tabla=%s
+            SET estado = 'EXITOSO',
+                fin = clock_timestamp(),
+                mensaje_error = NULL,
+                filas_extraidas = %s,
+                filas_cargadas = %s,
+                filas_rechazadas = %s
+            WHERE lote = %s
+              AND tabla = %s
             """,
-            parameters=(lote, nombre),
+            parameters=(
+                resultado["filas_extraidas"],
+                resultado["filas_cargadas"],
+                resultado["filas_rechazadas"],
+                lote,
+                nombre
+            ),
             autocommit=True,
         )
         LOG.info("Carga dlt Banco Mundial: %s", resultado)
@@ -318,7 +345,7 @@ def fase1_pipeline():
                 )
 
             contenido = ruta.read_text(encoding="utf-8")
-            hook.run(contenido, autocommit=True)
+            hook.run(contenido, autocommit=False)
             LOG.info("Transformacion ejecutada: %s", archivo)
 
         return {

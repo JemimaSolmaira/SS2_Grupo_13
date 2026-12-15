@@ -13,51 +13,83 @@
 -- =========================
 
 -- Paso 1: cerrar la versión vigente si el atributo cambió
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM marts.dim_empresa
+               GROUP BY empresa_id, vigente_desde HAVING COUNT(*) > 1) THEN
+        RAISE EXCEPTION 'Hay versiones duplicadas por fecha en marts.dim_empresa; revisar antes de migrar';
+    END IF;
+END $$;
+
+-- Quitar versiones que ya no corresponden a la historia diaria.
+-- Si una fila está referenciada por hechos, la FK impide eliminarla.
+DELETE FROM marts.dim_empresa d
+WHERE NOT EXISTS (
+    SELECT 1 FROM staging.stg_empresa_historico s
+    WHERE s.empresa_id = d.empresa_id AND s.vigente_desde = d.vigente_desde
+);
+
 MERGE INTO marts.dim_empresa d
-USING staging.stg_empresa s
-   ON d.empresa_id = s.empresa_id AND d.es_actual
-WHEN MATCHED AND d.tamano IS DISTINCT FROM s.tamano THEN
-  UPDATE SET vigente_hasta = GREATEST(s.actualizado_en::date, d.vigente_desde),
-             es_actual     = false;
+USING staging.stg_empresa_historico s
+ON d.empresa_id = s.empresa_id AND d.vigente_desde = s.vigente_desde
+WHEN MATCHED AND (
+    d.codigo IS DISTINCT FROM s.codigo OR
+    d.razon_social IS DISTINCT FROM s.razon_social OR
+    d.municipio_id IS DISTINCT FROM s.municipio_id OR
+    d.tamano IS DISTINCT FROM s.tamano OR
+    d.sector IS DISTINCT FROM s.sector OR
+    d.vigente_hasta IS DISTINCT FROM s.vigente_hasta OR
+    d.es_actual IS DISTINCT FROM s.es_actual
+) THEN UPDATE SET
+    codigo = s.codigo,
+    razon_social = s.razon_social,
+    municipio_id = s.municipio_id,
+    tamano = s.tamano,
+    sector = s.sector,
+    vigente_hasta = s.vigente_hasta,
+    es_actual = s.es_actual
+WHEN NOT MATCHED THEN INSERT (
+    empresa_id, codigo, razon_social, municipio_id, tamano, sector, vigente_desde, vigente_hasta, es_actual
+) VALUES (
+    s.empresa_id, s.codigo, s.razon_social, s.municipio_id, s.tamano, s.sector, s.vigente_desde, s.vigente_hasta, s.es_actual
+);
 
--- Paso 2: insertar la versión nueva (o la primera, si la entidad no existe)
-MERGE INTO marts.dim_empresa d
-USING (
-  SELECT s.*,
-         COALESCE((SELECT max(x.vigente_hasta) FROM marts.dim_empresa x
-                   WHERE x.empresa_id = s.empresa_id), DATE '2024-01-01') AS desde
-  FROM staging.stg_empresa s
-) s
-   ON d.empresa_id = s.empresa_id AND d.es_actual
-WHEN NOT MATCHED THEN
-  INSERT (empresa_id, codigo, razon_social, municipio_id, tamano, sector,
-          vigente_desde, vigente_hasta, es_actual)
-  VALUES (s.empresa_id, s.codigo, s.razon_social, s.municipio_id, s.tamano, s.sector,
-          s.desde, DATE '9999-12-31', true);
+-- pais: reconciliar la secuencia diaria manteniendo las SK existentes.
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM marts.dim_pais
+               GROUP BY pais_id, vigente_desde HAVING COUNT(*) > 1) THEN
+        RAISE EXCEPTION 'Hay versiones duplicadas por fecha en marts.dim_pais; revisar antes de migrar';
+    END IF;
+END $$;
 
--- =========================
--- dim_pais (SCD2: acuerdo_comercial)
--- =========================
+-- Quitar versiones que ya no corresponden a la historia diaria.
+-- Si una fila está referenciada por hechos, la FK impide eliminarla.
+DELETE FROM marts.dim_pais d
+WHERE NOT EXISTS (
+    SELECT 1 FROM staging.stg_pais_historico s
+    WHERE s.pais_id = d.pais_id AND s.vigente_desde = d.vigente_desde
+);
 
--- Paso 1: cerrar la versión vigente si el atributo cambió
 MERGE INTO marts.dim_pais d
-USING staging.stg_pais s
-   ON d.pais_id = s.pais_id AND d.es_actual
-WHEN MATCHED AND d.acuerdo_comercial IS DISTINCT FROM s.acuerdo_comercial THEN
-  UPDATE SET vigente_hasta = GREATEST(s.actualizado_en::date, d.vigente_desde),
-             es_actual     = false;
-
--- Paso 2: insertar la versión nueva (o la primera, si la entidad no existe)
-MERGE INTO marts.dim_pais d
-USING (
-  SELECT s.*,
-         COALESCE((SELECT max(x.vigente_hasta) FROM marts.dim_pais x
-                   WHERE x.pais_id = s.pais_id), DATE '2024-01-01') AS desde
-  FROM staging.stg_pais s
-) s
-   ON d.pais_id = s.pais_id AND d.es_actual
-WHEN NOT MATCHED THEN
-  INSERT (pais_id, codigo_iso, nombre, region, acuerdo_comercial,
-          vigente_desde, vigente_hasta, es_actual)
-  VALUES (s.pais_id, s.codigo_iso, s.nombre, s.region, s.acuerdo_comercial,
-          s.desde, DATE '9999-12-31', true);
+USING staging.stg_pais_historico s
+ON d.pais_id = s.pais_id AND d.vigente_desde = s.vigente_desde
+WHEN MATCHED AND (
+    d.codigo_iso IS DISTINCT FROM s.codigo_iso OR
+    d.nombre IS DISTINCT FROM s.nombre OR
+    d.region IS DISTINCT FROM s.region OR
+    d.acuerdo_comercial IS DISTINCT FROM s.acuerdo_comercial OR
+    d.vigente_hasta IS DISTINCT FROM s.vigente_hasta OR
+    d.es_actual IS DISTINCT FROM s.es_actual
+) THEN UPDATE SET
+    codigo_iso = s.codigo_iso,
+    nombre = s.nombre,
+    region = s.region,
+    acuerdo_comercial = s.acuerdo_comercial,
+    vigente_hasta = s.vigente_hasta,
+    es_actual = s.es_actual
+WHEN NOT MATCHED THEN INSERT (
+    pais_id, codigo_iso, nombre, region, acuerdo_comercial, vigente_desde, vigente_hasta, es_actual
+) VALUES (
+    s.pais_id, s.codigo_iso, s.nombre, s.region, s.acuerdo_comercial, s.vigente_desde, s.vigente_hasta, s.es_actual
+);

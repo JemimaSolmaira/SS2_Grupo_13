@@ -1,9 +1,3 @@
--- =====================================================
--- Hechos - comercio_exterior (Grupo 13)
--- Carga incremental / idempotente.
--- =====================================================
-
--- fact_tipo_cambio (1 fila por día)
 MERGE INTO marts.fact_tipo_cambio f
 USING (
   SELECT to_char(fecha, 'YYYYMMDD')::int AS fecha_sk,
@@ -22,7 +16,7 @@ WHEN NOT MATCHED THEN INSERT (fecha_sk, fecha, tasa_referencia, actualizado_en)
   VALUES (s.fecha_sk, s.fecha, s.tasa_referencia, s.actualizado_en);
 
 -- fact_operacion_comercio (1 fila por línea de DUA)
--- Incremental por actualizado_origen; idempotente por MERGE sobre linea_id.
+-- Escritura incremental por comparación de atributos; MERGE por linea_id.
 MERGE INTO marts.fact_operacion_comercio f
 USING (
   SELECT l.linea_id,
@@ -63,10 +57,28 @@ USING (
      ORDER BY x.fecha DESC
      LIMIT 1
   ) tc ON true
-  WHERE GREATEST(l.actualizado_en, d.actualizado_en) >
-        COALESCE((SELECT max(actualizado_origen) FROM marts.fact_operacion_comercio), '-infinity'::timestamptz)
 ) s ON f.linea_id = s.linea_id
-WHEN MATCHED THEN UPDATE SET
+WHEN MATCHED AND (
+   f.fecha_sk IS DISTINCT FROM s.fecha_sk OR
+   f.geografia_sk IS DISTINCT FROM s.geografia_sk OR
+   f.pais_sk IS DISTINCT FROM s.pais_sk OR
+   f.empresa_sk IS DISTINCT FROM s.empresa_sk OR
+   f.producto_sk IS DISTINCT FROM s.producto_sk OR
+   f.aduana_sk IS DISTINCT FROM s.aduana_sk OR
+   f.transporte_sk IS DISTINCT FROM s.transporte_sk OR
+   f.numero_dua IS DISTINCT FROM s.numero_dua OR
+   f.numero_linea IS DISTINCT FROM s.numero_linea OR
+   f.tipo_operacion IS DISTINCT FROM s.tipo_operacion OR
+   f.regimen IS DISTINCT FROM s.regimen OR
+   f.estado IS DISTINCT FROM s.estado OR
+   f.valor_fob_usd IS DISTINCT FROM s.valor_fob_usd OR
+   f.flete_usd IS DISTINCT FROM s.flete_usd OR
+   f.seguro_usd IS DISTINCT FROM s.seguro_usd OR
+   f.peso_neto_kg IS DISTINCT FROM s.peso_neto_kg OR
+   f.tasa_cambio IS DISTINCT FROM s.tasa_cambio OR
+   f.valor_fob_gtq IS DISTINCT FROM s.valor_fob_gtq OR
+   f.actualizado_origen IS DISTINCT FROM s.actualizado_origen
+) THEN UPDATE SET
    fecha_sk = s.fecha_sk,
    geografia_sk = s.geografia_sk,
    pais_sk = s.pais_sk,

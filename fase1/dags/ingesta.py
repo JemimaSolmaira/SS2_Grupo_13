@@ -71,7 +71,15 @@ def ingerir(lote):
         with origen.cursor() as src, destino.cursor() as dst:
             # Serializar cargas incluso si se invoca desde otro DAG.
             dst.execute('SELECT pg_advisory_lock(13001)')
-            dst.execute('SELECT tabla, estado, marca_superior FROM control.bitacora_cargas WHERE lote=%s', (lote,))
+            dst.execute(
+                """
+                SELECT tabla, estado, marca_superior
+                FROM control.bitacora_cargas
+                WHERE lote = %s
+                AND tabla = ANY(%s)
+                """,
+                (lote, [f"oltp.{tabla}" for tabla in TABLAS])
+            )
             previos = dst.fetchall()
             if len(previos) == len(TABLAS) and all(r[1] == 'EXITOSO' for r in previos):
                 LOG.info('Lote %s ya cargado; se omite', lote)
