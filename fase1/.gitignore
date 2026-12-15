@@ -1,10 +1,22 @@
+# Credenciales
 .env
 .env.*
 !.env.example
 
+# Python
 __pycache__/
 *.pyc
 .venv/
 
+# Airflow
 logs/
 *.log
+airflow.cfg
+airflow.db
+
+# Editores
+.vscode/
+.idea/
+
+# Archivos temporales
+*.tmp
