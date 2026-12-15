@@ -350,3 +350,41 @@ calidad/01_dimensiones.sql ... calidad/05_scd2.sql  (falla si alguna violación 
 - **Calidad 04 (conciliación) y borrados:** si se borran DUAs en fuente, el hecho puede conservarlas y la conciliación contra staging no lo detecta (ambos leen datos que no retroceden); ver nota A6.
 - **`dim_medio_transporte` sk=-1:** miembro desconocido insertado con `OVERRIDING SYSTEM VALUE`; el mapeo en staging ya envía valores desconocidos a `'Desconocido'`.
 - No se modificó nada de `practica1/`. No se subieron `.env`.
+
+---
+
+## 6. Actualización (lo que se resolvió después)
+
+Commits adicionales (locales, sin push):
+
+- `bbb4e8e` `feat(fase1): ejecutar transformacion y calidad desde el dag` — cablea B8: tareas `ejecutar_transformacion` (01-06 en orden) y `ejecutar_calidad` (falla si violaciones > 0) dentro del DAG.
+- `bf6a2dc` `feat(fase1): cargar metas csv antes de transformacion` — task `cargar_metas` lee `datos/metas.csv` y carga `raw.metas` antes de transformar.
+- `a494205` `fix(fase1): alinear capitulos de metas con catalogo sac` — corrige nombres de capítulo en la plantilla para que coincidan con `producto_sac`.
+- `7f7193d` `feat(fase1): agregar pipeline dlt de indicadores banco mundial` — `dags/dlt_banco_mundial.py` (WB GTM -> `raw_api.indicadores_gt`) y variables compose para dlt.
+- `bbb011f` `feat(fase1): integrar carga dlt banco mundial en el dag` — task `cargar_api_banco_mundial` en el DAG.
+- `d7710f1` `feat(fase1): agregar consulta de cruce dlt con comercio exterior` — `analisis/consulta_dlt_banco_mundial.sql`.
+- `38c808f` `docs(fase1): agregar guia reproducible paso a paso integrante 2` — guía completa reproducible.
+- `d07832a` `feat(fase1): registrar carga dlt en bitacora` — registra la carga dlt en `control.bitacora_cargas`.
+- `6a3645e` `docs(fase1): agregar adr de borrados y base de modelo dimensional` — ADR-0001 y especificación para construir `modelo.pdf`.
+
+### Estado real ahora
+
+**Resuelto por mí en repo/código:**
+- A1-A4, A2: ingesta + DAG adaptados a comercio_exterior.
+- B2-B7: staging, DDL marts, dims, SCD2, hechos, metas, 5 pruebas de calidad.
+- B8 (cableado DAG): transformación + calidad se ejecutan desde el DAG (y fallan ante violaciones).
+- Metas: carga automática desde `datos/metas.csv` (plantilla alineada a SAC).
+- Variante 2 (dlt): código de pipeline + tarea en DAG + consulta de cruce + dependencia compose (`_PIP_ADDITIONAL_REQUIREMENTS=dlt[postgres]`).
+- Docs: diccionario, avance, guía reproducible, ADR borrados, spec de modelo.
+
+**Requiere tu intervención (no lo puedo cerrar yo):**
+1. Ejecutar end-to-end con Docker (levantar kit + proyecto, disparar DAG, capturar evidencia de bitácora/conteos/calidad).
+2. Confirmar 2ª corrida = 0 filas extraídas.
+3. Simular (`CALL sim.simular(100);`) + re-correr DAG varias veces y capturar evidencia SCD2 (>=5 entidades con 2+ versiones).
+4. Confirmar que la tarea dlt cargue `raw_api.indicadores_gt` (necesita internet en contenedor + paquete dlt instalado al recrear contenedores). Si no carga, ver guía reproducible sección 7.
+5. Crear `docs/modelo.pdf` en draw.io usando `docs/modelo_dimensional.md` como especificación.
+6. Reemplazar `datos/metas.csv` con el CSV oficial del Integrante 03 (mismas columnas).
+7. Revisar/confirmar ADR-0001 con el equipo (decisión de borrados).
+8. Revisar cambios, hacer push y abrir PR (no hice push).
+
+La guía operativa completa y reproducible está en: `fase1/docs/GUIA_REPRODUCIBLE_INTEGRANTE2.md`.
