@@ -1,0 +1,56 @@
+{
+    "services":  {
+                     "airflow-scheduler":  {
+                                               "environment":  {
+                                                                   "KAFKA_BOOTSTRAP_SERVERS":  "kafka:29092",
+                                                                   "PYTHONPATH":  "/opt/airflow/dags:/opt/airflow/fase2/scripts",
+                                                                   "_PIP_ADDITIONAL_REQUIREMENTS":  ""
+                                                               },
+                                               "volumes":  [
+                                                               "../fase2/airflow/dags:/opt/airflow/dags/fase2",
+                                                               "../fase2/airflow/scripts:/opt/airflow/fase2/scripts",
+                                                               "../fase2/airflow/data:/opt/airflow/fase2/data"
+                                                           ],
+                                               "image":  "ss2-airflow-fase2:1.0"
+                                           },
+                     "airflow-api-server":  {
+                                                "environment":  {
+                                                                    "KAFKA_BOOTSTRAP_SERVERS":  "kafka:29092",
+                                                                    "PYTHONPATH":  "/opt/airflow/dags:/opt/airflow/fase2/scripts",
+                                                                    "_PIP_ADDITIONAL_REQUIREMENTS":  ""
+                                                                },
+                                                "volumes":  [
+                                                                "../fase2/airflow/dags:/opt/airflow/dags/fase2",
+                                                                "../fase2/airflow/scripts:/opt/airflow/fase2/scripts",
+                                                                "../fase2/airflow/data:/opt/airflow/fase2/data"
+                                                            ],
+                                                "image":  "ss2-airflow-fase2:1.0"
+                                            },
+                     "airflow-init":  {
+                                          "environment":  {
+                                                              "KAFKA_BOOTSTRAP_SERVERS":  "kafka:29092",
+                                                              "PYTHONPATH":  "/opt/airflow/dags:/opt/airflow/fase2/scripts",
+                                                              "_PIP_ADDITIONAL_REQUIREMENTS":  ""
+                                                          },
+                                          "volumes":  [
+                                                          "../fase2/airflow/dags:/opt/airflow/dags/fase2",
+                                                          "../fase2/airflow/scripts:/opt/airflow/fase2/scripts",
+                                                          "../fase2/airflow/data:/opt/airflow/fase2/data"
+                                                      ],
+                                          "image":  "ss2-airflow-fase2:1.0"
+                                      },
+                     "airflow-dag-processor":  {
+                                                   "environment":  {
+                                                                       "KAFKA_BOOTSTRAP_SERVERS":  "kafka:29092",
+                                                                       "PYTHONPATH":  "/opt/airflow/dags:/opt/airflow/fase2/scripts",
+                                                                       "_PIP_ADDITIONAL_REQUIREMENTS":  ""
+                                                                   },
+                                                   "volumes":  [
+                                                                   "../fase2/airflow/dags:/opt/airflow/dags/fase2",
+                                                                   "../fase2/airflow/scripts:/opt/airflow/fase2/scripts",
+                                                                   "../fase2/airflow/data:/opt/airflow/fase2/data"
+                                                               ],
+                                                   "image":  "ss2-airflow-fase2:1.0"
+                                               }
+                 }
+}
