@@ -103,7 +103,8 @@ def procesar(tabla):
     ddl = ", ".join([f"{c} {tp}" for c, tp in {**cols, **META}.items()])
     spark.sql(f"CREATE TABLE IF NOT EXISTS {destino} ({ddl}) USING DELTA")
 
-    ev = (spark.table(T_VAL).filter(F.col("tabla") == tabla)      # antes: T_EV
+    ev = (spark.table(T_VAL).filter(F.col("tabla") == tabla)
+          .withColumn("fila", F.coalesce("after", "before")))
     
     sel = [tipar_expr for tipar_expr in []]
     campos = [F.get_json_object("fila", f"$.{c}").alias(c) for c in cols]
