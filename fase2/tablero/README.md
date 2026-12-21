@@ -4,6 +4,14 @@
 
 **Tablero publicado:** [Comercio exterior - Grupo 13](https://dbc-0dc71954-eaef.cloud.databricks.com/dashboardsv3/01f1fd792bb71d77b057efc0d94bfd41/published) (requiere una cuenta del workspace).
 
+## Capturas
+
+Tomadas el 21/12/2026 a las 15:47 (Guatemala) del tablero publicado, con datos hasta las 14:49.
+
+![Meta y tendencia](01_meta_y_tendencia.png)
+
+![CDC, frescura y contexto](02_cdc_frescura_contexto.png)
+
 ## Contenido
 
 | Página | Visualización | Tabla gold | KPI |
