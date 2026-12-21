@@ -4,7 +4,7 @@
 # COMMAND ----------
 from pyspark.sql import functions as F, Window
 
-T_EV = t(BRONZE, "cdc_eventos")
+T_EV = t(BRONZE, "cdc_eventos_validos")      
 T_HIST = t(SILVER, "empresa_historia")
 BASELINE = "2024-01-01 00:00:00"
 BAJA = "__BAJA__"
@@ -45,6 +45,7 @@ hist = (cambios
 (hist.write.format("delta").mode("overwrite")
      .option("overwriteSchema", "true").saveAsTable(T_HIST))
 print(spark.table(T_HIST).count(), "versiones")
+
 # COMMAND ----------
 spark.sql(f"""
 CREATE OR REPLACE VIEW {t(SILVER, 'declaracion_empresa')} AS
