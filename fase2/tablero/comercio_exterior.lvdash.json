@@ -9,7 +9,8 @@
         "            WHEN cumplimiento_pct >= 100 THEN 'Cumplida'\n",
         "            ELSE 'Pendiente' END AS estado\n",
         "FROM ss2_grupo13.gold.avance_meta_sac\n",
-        "WHERE mes = (SELECT max(mes) FROM ss2_grupo13.gold.comercio_mensual)\n"
+        "WHERE mes = (SELECT max(mes) FROM ss2_grupo13.gold.comercio_mensual)\n",
+        "ORDER BY capitulo\n"
       ]
     },
     {
@@ -59,8 +60,10 @@
       "name": "cdc",
       "displayName": "Anulaciones y rectificaciones",
       "queryLines": [
-        "SELECT fecha_evento, dua_anuladas, rectificaciones, fob_rectificado_neto_usd, fob_rectificado_abs_usd\n",
-        "FROM ss2_grupo13.gold.cambios_dua\n"
+        "SELECT date_format(fecha_evento, 'yyyy-MM-dd') AS fecha_evento, dua_anuladas, rectificaciones,\n",
+        "       fob_rectificado_neto_usd, fob_rectificado_abs_usd\n",
+        "FROM ss2_grupo13.gold.cambios_dua\n",
+        "ORDER BY fecha_evento\n"
       ]
     },
     {
@@ -104,7 +107,7 @@
             "x": 0,
             "y": 0,
             "width": 6,
-            "height": 1
+            "height": 2
           }
         },
         {
@@ -144,7 +147,7 @@
           },
           "position": {
             "x": 0,
-            "y": 1,
+            "y": 2,
             "width": 2,
             "height": 2
           }
@@ -186,7 +189,7 @@
           },
           "position": {
             "x": 2,
-            "y": 1,
+            "y": 2,
             "width": 2,
             "height": 2
           }
@@ -228,7 +231,7 @@
           },
           "position": {
             "x": 4,
-            "y": 1,
+            "y": 2,
             "width": 2,
             "height": 2
           }
@@ -299,7 +302,7 @@
           },
           "position": {
             "x": 0,
-            "y": 3,
+            "y": 4,
             "width": 6,
             "height": 6
           }
@@ -381,7 +384,7 @@
           },
           "position": {
             "x": 0,
-            "y": 9,
+            "y": 10,
             "width": 6,
             "height": 6
           }
@@ -446,7 +449,7 @@
           },
           "position": {
             "x": 0,
-            "y": 15,
+            "y": 16,
             "width": 3,
             "height": 6
           }
@@ -513,7 +516,7 @@
           },
           "position": {
             "x": 3,
-            "y": 15,
+            "y": 16,
             "width": 3,
             "height": 6
           }
@@ -570,7 +573,7 @@
           },
           "position": {
             "x": 0,
-            "y": 21,
+            "y": 22,
             "width": 3,
             "height": 6
           }
@@ -637,7 +640,7 @@
           },
           "position": {
             "x": 3,
-            "y": 21,
+            "y": 22,
             "width": 3,
             "height": 6
           }
@@ -654,7 +657,7 @@
             "name": "titulo2",
             "multilineTextboxSpec": {
               "lines": [
-                "## Lo que solo se ve con CDC, frescura y contexto"
+                "## Lo que solo se ve con CDC, frescura y contexto\nBorrados y correcciones capturados desde el 20/12/2026. Las fechas son las del cambio en la fuente, hora de Guatemala."
               ]
             }
           },
@@ -662,7 +665,7 @@
             "x": 0,
             "y": 0,
             "width": 6,
-            "height": 1
+            "height": 2
           }
         },
         {
@@ -695,7 +698,7 @@
                   "fieldName": "fecha_evento",
                   "displayName": "Fecha del cambio",
                   "scale": {
-                    "type": "temporal"
+                    "type": "categorical"
                   }
                 },
                 "y": {
@@ -716,7 +719,7 @@
           },
           "position": {
             "x": 0,
-            "y": 1,
+            "y": 2,
             "width": 3,
             "height": 5
           }
@@ -755,7 +758,7 @@
                   "fieldName": "fecha_evento",
                   "displayName": "Fecha del cambio",
                   "scale": {
-                    "type": "temporal"
+                    "type": "categorical"
                   }
                 },
                 "y": {
@@ -787,7 +790,7 @@
           },
           "position": {
             "x": 3,
-            "y": 1,
+            "y": 2,
             "width": 3,
             "height": 5
           }
@@ -829,7 +832,7 @@
           },
           "position": {
             "x": 0,
-            "y": 6,
+            "y": 7,
             "width": 2,
             "height": 3
           }
@@ -871,7 +874,7 @@
           },
           "position": {
             "x": 2,
-            "y": 6,
+            "y": 7,
             "width": 2,
             "height": 3
           }
@@ -913,7 +916,7 @@
           },
           "position": {
             "x": 4,
-            "y": 6,
+            "y": 7,
             "width": 2,
             "height": 3
           }
@@ -969,7 +972,7 @@
           },
           "position": {
             "x": 0,
-            "y": 9,
+            "y": 10,
             "width": 3,
             "height": 5
           }
@@ -1025,7 +1028,7 @@
           },
           "position": {
             "x": 3,
-            "y": 9,
+            "y": 10,
             "width": 3,
             "height": 5
           }
