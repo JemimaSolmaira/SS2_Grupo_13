@@ -45,3 +45,27 @@ hist = (cambios
 (hist.write.format("delta").mode("overwrite")
      .option("overwriteSchema", "true").saveAsTable(T_HIST))
 print(spark.table(T_HIST).count(), "versiones")
+# COMMAND ----------
+spark.sql(f"""
+CREATE OR REPLACE VIEW {t(SILVER, 'declaracion_empresa')} AS
+WITH d AS (
+  SELECT id AS declaracion_id, empresa_id, fecha_aceptacion, tipo_operacion, is_deleted,
+    CASE WHEN fecha_aceptacion = to_date(from_utc_timestamp(creado_en, 'America/Guatemala'))
+         THEN creado_en
+         ELSE to_utc_timestamp(
+                to_timestamp(concat(CAST(fecha_aceptacion AS STRING), ' 23:59:59.999999')),
+                'America/Guatemala')
+    END AS instante
+  FROM {t(SILVER, 'declaracion')}
+)
+SELECT d.declaracion_id, d.empresa_id, d.fecha_aceptacion, d.tipo_operacion, d.is_deleted,
+       d.instante, h.tamano AS tamano_vigente,
+       CASE WHEN h.tamano IS NULL THEN 'desconocido'
+            WHEN h.es_baseline THEN 'baseline_aproximado'
+            ELSE 'cdc' END AS origen_tamano
+FROM d
+LEFT JOIN {t(SILVER, 'empresa_historia')} h
+  ON h.empresa_id = d.empresa_id
+ AND d.instante >= h.vigente_desde
+ AND (h.vigente_hasta IS NULL OR d.instante < h.vigente_hasta)
+""")
