@@ -30,13 +30,13 @@ Requisitos: permiso de lectura sobre `ss2_grupo13.gold` y que el Job principal h
 
 ## Actualización automática
 
-Que gold cambie no basta. Según la [documentación de Databricks](https://docs.databricks.com/aws/en/dashboards/caching), un tablero publicado puede mostrar resultados guardados de hasta 24 horas. Para que se actualice al correr el pipeline:
+Que gold cambie no basta. Según la [documentación de Databricks](https://docs.databricks.com/aws/en/dashboards/caching), un tablero publicado puede mostrar resultados guardados de hasta 24 horas. Por eso el Job `ss2_fase2_procesamiento_cdc` termina con una tarea de tipo **Dashboard**:
 
-1. Abrir el Job `ss2_fase2_procesamiento_cdc`.
-2. Agregar una tarea de tipo **Dashboard** que dependa de la última, la que ejecuta el notebook `05_control_job`.
-3. Seleccionar este tablero, ya publicado, y el SQL warehouse.
+`bronze → silver_actual → silver_historia_calidad → gold → control → refrescar_tablero`
 
-Así el orden queda: bronze → silver → gold → control → tablero, todo disparado por `fase2_cdc_pipeline`.
+Todo lo dispara `fase2_cdc_pipeline`, sin pasos manuales. La tarea depende de `control`: si una validación falla, el tablero no se refresca. Su primera corrida exitosa fue el 21/12/2026 a las 15:31 y tardó 32 segundos.
+
+En otro workspace hay que publicar el tablero y crear esa tarea: en el Job, **Add task → Dashboard**, elegir el tablero y el SQL warehouse, y hacerla depender de `control`.
 
 **Comprobación:** anotar «Último cambio recibido», ejecutar `CALL sim.simular(20);` en la fuente, esperar una corrida del DAG y volver a abrir el tablero. La hora debe avanzar sin pulsar *Refresh*.
 
