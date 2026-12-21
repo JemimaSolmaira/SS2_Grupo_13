@@ -128,83 +128,208 @@ ORDER BY indicador_nombre, anio;
 
 La carga incremental evita consultar nuevamente todo el historial desde 2015 en cada corrida. Las revisiones de los indicadores deberán consolidarse en Silver mediante la llave `indicador, anio`.
 
-## 8. Bitácora operativa y latencia
-
-Se implementó la tabla:
-
-```text
-ss2_grupo13.gold.bitacora_ingesta
+ 
+## 8. Trazabilidad de un registro controlado (insert, update, delete)
+ 
+Se usa una DUA creada para la prueba, con `numero_dua = 'EVID-0001'`, para seguirla de la fuente hasta gold.
+ 
+### 8.1 Insert en la fuente
+ 
+```bash
+docker exec ss2_fuente psql -U fuente -d fuente -c "
+INSERT INTO oltp.declaracion (numero_dua, fecha_aceptacion, tipo_operacion, empresa_id, aduana_id, pais_id, regimen, medio_transporte, estado)
+SELECT 'EVID-0001', current_date, tipo_operacion, empresa_id, aduana_id, pais_id, regimen, medio_transporte, estado
+FROM oltp.declaracion WHERE tipo_operacion ILIKE 'Export%' ORDER BY id DESC LIMIT 1 RETURNING id;"
 ```
-
-La tabla registra información por ejecución y tópico, incluyendo los conteos de operaciones, duración de ingesta, estado y duración del Job, errores y latencia.
-
-Para visualizar ejecuciones con cambios reales se utiliza:
-
+ 
+Con el `id` devuelto (`9259`), se crea su línea:
+ 
+```bash
+docker exec ss2_fuente psql -U fuente -d fuente -c "
+INSERT INTO oltp.declaracion_linea (declaracion_id, numero_linea, producto_id, peso_neto_kg, unidad, valor_fob_usd, flete_usd, seguro_usd)
+SELECT 9259, 1, producto_id, peso_neto_kg, unidad, 1000.00, flete_usd, seguro_usd
+FROM oltp.declaracion_linea ORDER BY id DESC LIMIT 1;"
+```
+ 
+![08a. Insert en la fuente](evidencias/08a-insert-fuente.png)
+ 
+Tras ejecutar el DAG `fase2_cdc_pipeline` (que dispara el Job), se consulta cada capa.
+ 
+**Bronze** (el evento `c` con su posición en Kafka):
+ 
 ```sql
-SELECT
-    fecha_procesamiento,
-    topic,
-    eventos_total,
-    inserts,
-    updates,
-    deletes,
-    estado_job,
-    duracion_job_segundos,
-    latencia_segundos
-FROM ss2_grupo13.gold.bitacora_ingesta
-WHERE eventos_total > 0
-ORDER BY fecha_procesamiento DESC
-LIMIT 20;
+SELECT op, llave, lsn, topic, partition, offset, lote, archivo, ts_origen
+FROM ss2_grupo13.bronze.cdc_eventos
+WHERE tabla = 'declaracion' AND llave LIKE '%9259%' ORDER BY lsn;
 ```
-
-![08. Bitácora Gold con operaciones reales y latencia registrada](evidencias/08-bitacora-gold.png)
-
-La latencia se calcula desde el timestamp de origen del cambio más antiguo de cada tópico del lote hasta la finalización exitosa del Job CDC. Los snapshots se excluyen del cálculo. Mientras el Job principal sea únicamente de validación, esta métrica no debe interpretarse como una medición confirmada de llegada a las futuras tablas Gold de negocio.
-
-## 9. Ejecución completa del DAG CDC
-
-Se verificó una ejecución programada exitosa el 20/12/2026 a las 16:30 (hora local de Guatemala). Las cinco tareas finalizaron correctamente:
-
-1. `ingesta_kafka`
-2. `ejecutar_databricks`
-3. `registrar_bitacora`
-4. `actualizar_bitacora_gold`
-5. `verificar_estado_final`
-
-![09. Ejecución exitosa de las cinco tareas del pipeline CDC](evidencias/09-pipeline-completo.png)
-
-## 10. Recuperación del servicio Kafka
-
-Se comprobó que el pipeline detecta errores cuando Kafka no se encuentra disponible. Después de reiniciar los servicios, el flujo pudo continuar.
-
-En una corrida posterior a la recuperación se reportaron:
-
-| Operación | Cantidad |
-|---|---:|
-| Inserciones | 53 |
-| Actualizaciones | 5 |
-| Eliminaciones | 6 |
-| **Total** | **64** |
-
-La prueba confirmó que el pipeline puede reanudar la ingesta. Las capturas de la bitácora y del DAG completo (secciones 8 y 9) respaldan el funcionamiento posterior del flujo, aunque no documentan por sí solas el momento exacto de la interrupción.
-
-No se ha demostrado todavía la recuperación sin pérdida ni duplicación en Silver durante una falla a mitad de lote. Esa validación se realizará durante la integración del Lakehouse.
-
-## 11. Estado de las validaciones
-
-| Validación | Estado |
-|---|---|
-| Captura de INSERT, UPDATE y DELETE | Comprobada |
-| Manejo de tombstones | Comprobado |
-| Integración Airflow–Databricks y subida de archivos | Comprobada |
-| Procesamiento de las nueve tablas de la fuente | Comprobado |
-| Ejecución automática del DAG y los Jobs | Comprobada |
-| Bitácora operativa en Gold | Comprobada |
-| Ingesta incremental con dlt | Comprobada |
-| Recuperación del flujo tras reactivar Kafka | Comprobada; falta evidencia directa de la interrupción |
-| Aplicación del DELETE en Silver | Pendiente de integración |
-| Reprocesamiento idempotente en Silver y recuperación a mitad de lote | Pendiente de integración |
-| Propagación hacia los KPI de negocio y tablero | Pendiente de integración |
-| Evidencia de INSERT, UPDATE y DELETE en Bronze de tres días distintos | Pendiente de comprobar |
-
-Las validaciones pendientes corresponden al desarrollo e integración de los componentes restantes de la fase 2. Las capturas incluidas representan pruebas realizadas y no resultados simulados.
+ 
+**Silver** (estado actual):
+ 
+```sql
+SELECT id, numero_dua, is_deleted, _op, _lsn, _offset
+FROM ss2_grupo13.silver.declaracion WHERE id = 9259;
+```
+ 
+**Gold** (el FOB aparece en el día y el mes):
+ 
+```sql
+SELECT * FROM ss2_grupo13.gold.comercio_diario WHERE fecha = current_date();
+```
+  ![alt text](image.png)
+  ![alt text](image-1.png)
+  ![alt text](image-2.png)
+![08b. Insert en bronze, silver y gold](evidencias/08b-insert-capas.png)
+ 
+### 8.2 Update (rectificación de FOB)
+ 
+```bash
+docker exec ss2_fuente psql -U fuente -d fuente -c "UPDATE oltp.declaracion_linea SET valor_fob_usd = 1500.00 WHERE declaracion_id = 9259;"
+```
+ 
+Se verifica el evento `u` con `before` y `after` en bronze, el valor nuevo en silver y su efecto en `gold.cambios_dua`:
+ 
+```sql
+SELECT op, before, after FROM ss2_grupo13.bronze.cdc_eventos
+WHERE tabla = 'declaracion_linea' AND op = 'u' ORDER BY lsn DESC LIMIT 1;
+ 
+SELECT * FROM ss2_grupo13.gold.cambios_dua ORDER BY fecha_evento DESC LIMIT 3;
+```
+ 
+Resultado esperado: `fob_rectificado_neto_usd` aumenta en 500.00 y `rectificaciones` en 1.
+![alt text](image-4.png)
+![alt text](image-3.png)
+![08c. Update y su efecto en gold](evidencias/08c-update.png)
+ 
+### 8.3 Delete
+ 
+```bash
+docker exec ss2_fuente psql -U fuente -d fuente -c "DELETE FROM oltp.declaracion WHERE id = 9259;"
+```
+ 
+```sql
+-- El evento d permanece en bronze
+SELECT op, before, after FROM ss2_grupo13.bronze.cdc_eventos
+WHERE tabla = 'declaracion' AND op = 'd' AND llave LIKE '%9259%';
+ 
+-- Silver conserva la fila con baja lógica; sus líneas también quedan inactivas
+SELECT d.id, d.is_deleted, sum(CASE WHEN NOT l.is_deleted THEN 1 ELSE 0 END) AS lineas_activas
+FROM ss2_grupo13.silver.declaracion d
+LEFT JOIN ss2_grupo13.silver.declaracion_linea l ON l.declaracion_id = d.id
+WHERE d.id = 9259 GROUP BY d.id, d.is_deleted;
+ 
+-- Gold: el FOB del día baja y la anulación se cuenta una vez
+SELECT * FROM ss2_grupo13.gold.cambios_dua ORDER BY fecha_evento DESC LIMIT 3;
+```
+ 
+Resultado esperado: `is_deleted = true`, `lineas_activas = 0` y `dua_anuladas` aumenta en 1 (sin contar las líneas en cascada).
+![alt text](image-8.png)
+ ![alt text](image-5.png)
+ ![alt text](image-6.png)
+ ![alt text](image-7.png)
+![08d. Delete en las capas](evidencias/08d-delete.png)
+ 
+## 9. Prueba: dos actualizaciones de empresa en un lote
+ 
+Dos cambios consecutivos de `tamano` antes de ejecutar el pipeline:
+ 
+```bash
+docker exec ss2_fuente psql -U fuente -d fuente -c "UPDATE oltp.empresa SET tamano = 'Grande' WHERE id = 3;"
+docker exec ss2_fuente psql -U fuente -d fuente -c "UPDATE oltp.empresa SET tamano = 'Pequeña' WHERE id = 3;"
+```
+ 
+```sql
+SELECT empresa_id, tamano, vigente_desde, vigente_hasta, es_actual, es_baseline
+FROM ss2_grupo13.silver.empresa_historia WHERE empresa_id = 3 ORDER BY vigente_desde;
+```
+ 
+Resultado esperado: dos versiones nuevas con vigencias contiguas, sin traslapes, y una sola versión actual. Los cambios del mismo día se distinguen porque la vigencia usa el timestamp de origen, no solo la fecha.
+ 
+![09. Historia con dos cambios en un lote](evidencias/09-dos-updates-empresa.png)
+ 
+## 10. Prueba: lote repetido idéntico
+ 
+Se vuelve a ejecutar el Job (Run now) sin cambios en la fuente.
+ 
+```sql
+SELECT 'bronze' AS capa, count(*) FROM ss2_grupo13.bronze.cdc_eventos
+UNION ALL SELECT 'silver.declaracion', count(*) FROM ss2_grupo13.silver.declaracion
+UNION ALL SELECT 'gold.comercio_mensual', count(*) FROM ss2_grupo13.gold.comercio_mensual;
+```
+ 
+Resultado esperado: los conteos son idénticos antes y después de la segunda corrida. Bronze no inserta de nuevo porque la identidad física es `topic + partition + offset`.
+ 
+![10. Conteos antes y después del reproceso](evidencias/10-lote-repetido.png)
+ 
+## 11. Prueba: actualización antigua después de un borrado
+ 
+Se comprueba que el MERGE de silver no revive una fila borrada. La prueba se hace en una tabla de ensayo para no alterar silver:
+ 
+```sql
+CREATE OR REPLACE TABLE ss2_grupo13.silver._prueba_merge AS
+SELECT * FROM ss2_grupo13.silver.declaracion WHERE is_deleted LIMIT 1;
+ 
+CREATE OR REPLACE TEMP VIEW src AS
+SELECT id, numero_dua, fecha_aceptacion, tipo_operacion, empresa_id, aduana_id,
+       pais_id, regimen, medio_transporte, estado, creado_en, actualizado_en,
+       false AS is_deleted, 'u' AS _op, _es_snapshot, _lsn - 1000 AS _lsn,
+       _offset, _partition, _ts_origen, _lote
+FROM ss2_grupo13.silver._prueba_merge;
+ 
+MERGE INTO ss2_grupo13.silver._prueba_merge t USING src s ON t.id = s.id
+WHEN MATCHED AND (coalesce(s._lsn,-1) > coalesce(t._lsn,-1) OR
+     (coalesce(s._lsn,-1) = coalesce(t._lsn,-1) AND s._offset > t._offset))
+THEN UPDATE SET *;
+ 
+SELECT id, is_deleted, _op, _lsn FROM ss2_grupo13.silver._prueba_merge;  -- debe seguir is_deleted = true
+DROP TABLE ss2_grupo13.silver._prueba_merge;
+```
+ 
+Resultado esperado: la fila sigue con `is_deleted = true`, porque el evento tiene un LSN menor al último procesado.
+ 
+![11. Evento antiguo no revive el borrado](evidencias/11-evento-antiguo.png)
+ 
+## 12. Prueba: FOB inválido en cuarentena
+ 
+```bash
+docker exec ss2_fuente psql -U fuente -d fuente -c "UPDATE oltp.declaracion_linea SET valor_fob_usd = -100 WHERE id = (SELECT max(id) FROM oltp.declaracion_linea);"
+```
+ 
+```sql
+SELECT tabla, op, llave_id, motivo, lote FROM ss2_grupo13.silver.cuarentena_eventos ORDER BY fecha_cuarentena DESC LIMIT 5;
+SELECT * FROM ss2_grupo13.silver.llaves_en_cuarentena;
+SELECT tabla, sum(total), sum(validos), sum(rechazados) FROM ss2_grupo13.silver.metricas_calidad GROUP BY tabla;
+```
+ 
+Resultado esperado: el evento aparece con el motivo `valor_fob_usd nulo o no positivo`, la línea sigue en silver con su valor anterior válido y gold la excluye mientras la llave esté en `llaves_en_cuarentena`.
+ 
+Decisión documentada: una actualización inválida no se aplica a silver ni se conserva silenciosamente como dato vigente; queda registrada en cuarentena y su llave se excluye de gold hasta que llegue un evento válido.
+ 
+![12. Evento inválido en cuarentena](evidencias/12-cuarentena.png)
+ 
+## 13. Prueba: rectificación válida
+ 
+Ya cubierta en la sección 8.2. Un cambio de FOB con valores antes y después positivos y distintos se refleja en `gold.cambios_dua` (neto y absoluto) y en `gold.comercio_mensual`.
+ 
+## 14. Prueba: recuperación tras una interrupción
+ 
+1. Se provoca una falla en el task `silver_historia_calidad` (por ejemplo, renombrar temporalmente `metas.csv` en el volumen `api_raw`).
+2. Se ejecuta el Job: el task falla y los tasks siguientes (`gold`, `control`) no corren.
+3. Se restaura el archivo y se usa **Repair run**.
+4. Se comprueba que los conteos finales no tienen duplicados:
+ 
+```sql
+SELECT count(*) AS filas, count(DISTINCT topic, partition, offset) AS distintas
+FROM ss2_grupo13.bronze.cdc_eventos;
+```
+ 
+Resultado esperado: `filas = distintas`, el Job termina en `Succeeded` y el DAG de Airflow, que espera ese estado, continúa.
+ 
+![14a. Job con el task fallido](evidencias/14a-job-falla.png)
+![14b. Repair run exitoso](evidencias/14b-job-reparado.png)
+ 
+## 15. Límites conocidos
+ 
+- **Tombstones:** el consumidor los cuenta pero no los escribe en los JSONL, por lo que no existen en bronze. No afectan el estado actual, porque el `d` ya lo refleja.
+- **Baseline de la historia de empresa:** el snapshot solo conoce el valor vigente en ese momento. La versión inicial de cada empresa empieza en `2024-01-01` y se marca `es_baseline = true`; no se presenta como CDC.
+- **Fecha de aceptación:** es una fecha sin hora. Se toma el cierre del día en Guatemala, o `creado_en` para las declaraciones generadas el mismo día.
+- **Latencia (`gold.frescura`):** se mide desde `source.ts_ms` hasta la ejecución del notebook de gold, e incluye la espera del DAG. No usa la edad del histórico del snapshot.
