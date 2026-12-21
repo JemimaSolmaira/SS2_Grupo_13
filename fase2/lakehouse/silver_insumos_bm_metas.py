@@ -51,8 +51,9 @@ pendientes = [p for p in archivos if p.split("/")[-1] not in ya]
 print(f"API archivos: {len(archivos)} | pendientes: {len(pendientes)}")
 
 if pendientes:
-    # _file_name no viene dentro del json del dlt; usamos el nombre real del archivo
-    raw = spark.read.text(pendientes).withColumn("_archivo", F.input_file_name())
+    # _file_name no viene dentro del json del dlt; usamos metadata de UC
+    raw = (spark.read.format("text").load(pendientes)
+           .select(F.col("value"), F.col("_metadata.file_path").alias("_archivo")))
     j = lambda p: F.get_json_object("value", p)
     bm = raw.select(
         j("$.indicador").alias("indicador"),
