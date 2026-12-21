@@ -170,6 +170,17 @@ Las capturas y pruebas realizadas se encuentran en `docs/evidencias/`.
 
 La evidencia de CDC se documenta en `docs/evidencia_cdc.md`.
 
+## Analítica
+
+| Entregable | Ubicación |
+|---|---|
+| Diccionario de KPI | `docs/kpis.md` |
+| Consultas con funciones de ventana sobre gold | `analisis/01` a `06` |
+| Reconciliación fuente, DW de la Fase 1 y gold | `docs/reconciliacion.md` |
+| Tablero AI/BI, publicación, actualización automática y hallazgos | `tablero/` |
+
+Las consultas de `analisis/` se ejecutan en el SQL Editor de Databricks, con el SQL warehouse del workspace. Usan nombres completos (`ss2_grupo13.gold.<tabla>`), así que no dependen del catálogo seleccionado.
+
 ## Estado de integración
 
 La infraestructura, la captura CDC, la ingesta por lotes, la integración con Databricks, la bitácora y la ingesta incremental de la API se encuentran implementadas.

@@ -1,0 +1,1036 @@
+{
+  "datasets": [
+    {
+      "name": "meta",
+      "displayName": "Avance de meta del último mes",
+      "queryLines": [
+        "SELECT date_format(mes, 'yyyy-MM') AS periodo, capitulo, real_fob_usd, meta_fob_usd, cumplimiento_pct,\n",
+        "       CASE WHEN sin_meta THEN 'Sin meta'\n",
+        "            WHEN cumplimiento_pct >= 100 THEN 'Cumplida'\n",
+        "            ELSE 'Pendiente' END AS estado\n",
+        "FROM ss2_grupo13.gold.avance_meta_sac\n",
+        "WHERE mes = (SELECT max(mes) FROM ss2_grupo13.gold.comercio_mensual)\n"
+      ]
+    },
+    {
+      "name": "meta_total",
+      "displayName": "Cumplimiento global (solo capítulos con meta)",
+      "queryLines": [
+        "SELECT round(100 * sum(real_fob_usd) / nullif(sum(meta_fob_usd), 0), 2) AS cumplimiento_pct,\n",
+        "       count_if(cumplimiento_pct < 100) AS capitulos_pendientes\n",
+        "FROM ss2_grupo13.gold.avance_meta_sac\n",
+        "WHERE NOT sin_meta AND mes = (SELECT max(mes) FROM ss2_grupo13.gold.comercio_mensual)\n"
+      ]
+    },
+    {
+      "name": "tendencia",
+      "displayName": "Comercio mensual (formato largo)",
+      "queryLines": [
+        "SELECT mes, 'Exportaciones' AS serie, coalesce(exportaciones_usd, 0) AS usd, coalesce(exportaciones_gtq, 0) AS gtq\n",
+        "FROM ss2_grupo13.gold.comercio_mensual\n",
+        "UNION ALL\n",
+        "SELECT mes, 'Importaciones', coalesce(importaciones_usd, 0), coalesce(importaciones_gtq, 0)\n",
+        "FROM ss2_grupo13.gold.comercio_mensual\n",
+        "UNION ALL\n",
+        "SELECT mes, 'Balanza', balanza_usd, balanza_gtq\n",
+        "FROM ss2_grupo13.gold.comercio_mensual\n"
+      ]
+    },
+    {
+      "name": "ranking",
+      "displayName": "Ranking de capítulos del último mes",
+      "queryLines": [
+        "SELECT capitulo, real_fob_usd, puesto\n",
+        "FROM (SELECT capitulo, real_fob_usd, DENSE_RANK() OVER (ORDER BY real_fob_usd DESC) AS puesto\n",
+        "      FROM ss2_grupo13.gold.avance_meta_sac\n",
+        "      WHERE real_fob_usd > 0 AND mes = (SELECT max(mes) FROM ss2_grupo13.gold.comercio_mensual))\n",
+        "WHERE puesto <= 10\n"
+      ]
+    },
+    {
+      "name": "tamano",
+      "displayName": "Exportaciones por tamaño vigente",
+      "queryLines": [
+        "SELECT mes, tamano_empresa, origen_tamano, exportaciones_usd\n",
+        "FROM ss2_grupo13.gold.exportaciones_tamano\n"
+      ]
+    },
+    {
+      "name": "cdc",
+      "displayName": "Anulaciones y rectificaciones",
+      "queryLines": [
+        "SELECT fecha_evento, dua_anuladas, rectificaciones, fob_rectificado_neto_usd, fob_rectificado_abs_usd\n",
+        "FROM ss2_grupo13.gold.cambios_dua\n"
+      ]
+    },
+    {
+      "name": "frescura",
+      "displayName": "Frescura del último lote",
+      "queryLines": [
+        "SELECT round(latencia_seg, 1) AS latencia_seg,\n",
+        "       date_format(from_utc_timestamp(ts_ultimo_evento, 'America/Guatemala'), 'yyyy-MM-dd HH:mm:ss') AS ultimo_cambio_gt,\n",
+        "       round((unix_timestamp(current_timestamp()) - unix_timestamp(ts_ultimo_evento)) / 60, 1) AS minutos_sin_cambios,\n",
+        "       lote, eventos_cdc\n",
+        "FROM ss2_grupo13.gold.frescura\n",
+        "ORDER BY ts_ultimo_evento DESC\n",
+        "LIMIT 1\n"
+      ]
+    },
+    {
+      "name": "contexto",
+      "displayName": "Contexto anual con Banco Mundial",
+      "queryLines": [
+        "SELECT CAST(anio AS STRING) AS anio, exportaciones_fob_usd, bm_exportaciones_pct_pib\n",
+        "FROM ss2_grupo13.gold.comercio_contexto_anual\n"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "avance",
+      "displayName": "Meta y tendencia",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "titulo",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Comercio exterior: avance contra la meta y tendencia\nDatos sintéticos del kit del curso. Montos FOB. El mes mostrado es el último con operaciones."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_cumplimiento",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "meta_total",
+                  "fields": [
+                    {
+                      "name": "cumplimiento_pct",
+                      "expression": "`cumplimiento_pct`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "cumplimiento_pct",
+                  "displayName": "% de la meta"
+                }
+              },
+              "frame": {
+                "title": "Cumplimiento de la meta (%)",
+                "showTitle": true,
+                "description": "Solo capítulos con meta",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_pendientes",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "meta_total",
+                  "fields": [
+                    {
+                      "name": "capitulos_pendientes",
+                      "expression": "`capitulos_pendientes`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "capitulos_pendientes",
+                  "displayName": "Capítulos"
+                }
+              },
+              "frame": {
+                "title": "Capítulos por debajo de la meta",
+                "showTitle": true,
+                "description": "De los que tienen meta",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 1,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_latencia",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "frescura",
+                  "fields": [
+                    {
+                      "name": "latencia_seg",
+                      "expression": "`latencia_seg`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "latencia_seg",
+                  "displayName": "Segundos"
+                }
+              },
+              "frame": {
+                "title": "Latencia del último lote (s)",
+                "showTitle": true,
+                "description": "Del cambio en la fuente a gold; menos es mejor",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 1,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "meta_barras",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "meta",
+                  "fields": [
+                    {
+                      "name": "capitulo",
+                      "expression": "`capitulo`"
+                    },
+                    {
+                      "name": "real_fob_usd",
+                      "expression": "`real_fob_usd`"
+                    },
+                    {
+                      "name": "meta_fob_usd",
+                      "expression": "`meta_fob_usd`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "capitulo",
+                  "displayName": "Capítulo SAC",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "fields": [
+                    {
+                      "fieldName": "real_fob_usd",
+                      "displayName": "Real (USD)"
+                    },
+                    {
+                      "fieldName": "meta_fob_usd",
+                      "displayName": "Meta (USD)"
+                    }
+                  ]
+                }
+              },
+              "frame": {
+                "title": "1. Exportaciones FOB contra la meta, por capítulo (USD)",
+                "showTitle": true,
+                "description": "Sin barra de meta: el capítulo no tiene meta definida",
+                "showDescription": true
+              },
+              "mark": {
+                "layout": "group"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "meta_tabla",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "meta",
+                  "fields": [
+                    {
+                      "name": "periodo",
+                      "expression": "`periodo`"
+                    },
+                    {
+                      "name": "capitulo",
+                      "expression": "`capitulo`"
+                    },
+                    {
+                      "name": "real_fob_usd",
+                      "expression": "`real_fob_usd`"
+                    },
+                    {
+                      "name": "meta_fob_usd",
+                      "expression": "`meta_fob_usd`"
+                    },
+                    {
+                      "name": "cumplimiento_pct",
+                      "expression": "`cumplimiento_pct`"
+                    },
+                    {
+                      "name": "estado",
+                      "expression": "`estado`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "periodo",
+                    "displayName": "Mes"
+                  },
+                  {
+                    "fieldName": "capitulo",
+                    "displayName": "Capítulo"
+                  },
+                  {
+                    "fieldName": "real_fob_usd",
+                    "displayName": "Real (USD)"
+                  },
+                  {
+                    "fieldName": "meta_fob_usd",
+                    "displayName": "Meta (USD)"
+                  },
+                  {
+                    "fieldName": "cumplimiento_pct",
+                    "displayName": "Cumplimiento (%)"
+                  },
+                  {
+                    "fieldName": "estado",
+                    "displayName": "Estado"
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Detalle por capítulo: cumplida, pendiente o sin meta",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "tendencia_usd",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "tendencia",
+                  "fields": [
+                    {
+                      "name": "mes",
+                      "expression": "`mes`"
+                    },
+                    {
+                      "name": "usd",
+                      "expression": "`usd`"
+                    },
+                    {
+                      "name": "serie",
+                      "expression": "`serie`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "mes",
+                  "displayName": "Mes",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "usd",
+                  "displayName": "USD",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "serie",
+                  "displayName": "Serie",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "frame": {
+                "title": "2. Exportaciones, importaciones y balanza (USD)",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "tendencia_gtq",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "tendencia",
+                  "fields": [
+                    {
+                      "name": "mes",
+                      "expression": "`mes`"
+                    },
+                    {
+                      "name": "gtq",
+                      "expression": "`gtq`"
+                    },
+                    {
+                      "name": "serie",
+                      "expression": "`serie`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "mes",
+                  "displayName": "Mes",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "gtq",
+                  "displayName": "GTQ",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "serie",
+                  "displayName": "Serie",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "frame": {
+                "title": "2b. Exportaciones, importaciones y balanza (GTQ)",
+                "showTitle": true,
+                "description": "Tasa vigente en la fecha de aceptación",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 15,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "ranking",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ranking",
+                  "fields": [
+                    {
+                      "name": "capitulo",
+                      "expression": "`capitulo`"
+                    },
+                    {
+                      "name": "real_fob_usd",
+                      "expression": "`real_fob_usd`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "real_fob_usd",
+                  "displayName": "FOB (USD)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "capitulo",
+                  "displayName": "Capítulo SAC",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "3. Diez capítulos con más exportación en el mes (USD)",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 21,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "tamano",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "tamano",
+                  "fields": [
+                    {
+                      "name": "mes",
+                      "expression": "`mes`"
+                    },
+                    {
+                      "name": "exportaciones_usd",
+                      "expression": "`exportaciones_usd`"
+                    },
+                    {
+                      "name": "tamano_empresa",
+                      "expression": "`tamano_empresa`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "mes",
+                  "displayName": "Mes",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "exportaciones_usd",
+                  "displayName": "FOB (USD)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "tamano_empresa",
+                  "displayName": "Tamaño vigente",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "frame": {
+                "title": "Exportaciones por tamaño de la empresa en la fecha de la declaración (USD)",
+                "showTitle": true,
+                "description": "Antes del CDC el tamaño es el del snapshot inicial",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 21,
+            "width": 3,
+            "height": 6
+          }
+        }
+      ]
+    },
+    {
+      "name": "cdc",
+      "displayName": "CDC, frescura y contexto",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "titulo2",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Lo que solo se ve con CDC, frescura y contexto"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "cdc_anuladas",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cdc",
+                  "fields": [
+                    {
+                      "name": "fecha_evento",
+                      "expression": "`fecha_evento`"
+                    },
+                    {
+                      "name": "dua_anuladas",
+                      "expression": "`dua_anuladas`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "fecha_evento",
+                  "displayName": "Fecha del cambio",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "dua_anuladas",
+                  "displayName": "DUA",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "title": "4. DUA anuladas por día (cantidad)",
+                "showTitle": true,
+                "description": "Borrados que la marca de agua no detecta",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "cdc_fob",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cdc",
+                  "fields": [
+                    {
+                      "name": "fecha_evento",
+                      "expression": "`fecha_evento`"
+                    },
+                    {
+                      "name": "fob_rectificado_neto_usd",
+                      "expression": "`fob_rectificado_neto_usd`"
+                    },
+                    {
+                      "name": "fob_rectificado_abs_usd",
+                      "expression": "`fob_rectificado_abs_usd`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "fecha_evento",
+                  "displayName": "Fecha del cambio",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "fields": [
+                    {
+                      "fieldName": "fob_rectificado_neto_usd",
+                      "displayName": "Neto, con signo (USD)"
+                    },
+                    {
+                      "fieldName": "fob_rectificado_abs_usd",
+                      "displayName": "Magnitud absoluta (USD)"
+                    }
+                  ]
+                }
+              },
+              "frame": {
+                "title": "4b. FOB rectificado por día (USD)",
+                "showTitle": true,
+                "description": "El neto cancela correcciones de signo contrario",
+                "showDescription": true
+              },
+              "mark": {
+                "layout": "group"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 1,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "fresc_lat",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "frescura",
+                  "fields": [
+                    {
+                      "name": "latencia_seg",
+                      "expression": "`latencia_seg`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "latencia_seg",
+                  "displayName": "Segundos"
+                }
+              },
+              "frame": {
+                "title": "5. Latencia del último lote (s)",
+                "showTitle": true,
+                "description": "Del cambio más reciente del lote a gold",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "fresc_hora",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "frescura",
+                  "fields": [
+                    {
+                      "name": "ultimo_cambio_gt",
+                      "expression": "`ultimo_cambio_gt`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "ultimo_cambio_gt",
+                  "displayName": "Hora de Guatemala"
+                }
+              },
+              "frame": {
+                "title": "Último cambio recibido",
+                "showTitle": true,
+                "description": "Hora de Guatemala",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 6,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "fresc_min",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "frescura",
+                  "fields": [
+                    {
+                      "name": "minutos_sin_cambios",
+                      "expression": "`minutos_sin_cambios`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "minutos_sin_cambios",
+                  "displayName": "Minutos"
+                }
+              },
+              "frame": {
+                "title": "Minutos desde el último cambio",
+                "showTitle": true,
+                "description": "Si crece con el DAG en verde, la fuente no tiene actividad",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 6,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "bm_pib",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "contexto",
+                  "fields": [
+                    {
+                      "name": "anio",
+                      "expression": "`anio`"
+                    },
+                    {
+                      "name": "bm_exportaciones_pct_pib",
+                      "expression": "`bm_exportaciones_pct_pib`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "anio",
+                  "displayName": "Año",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "bm_exportaciones_pct_pib",
+                  "displayName": "% del PIB",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "title": "6. Exportaciones de Guatemala (% del PIB, Banco Mundial)",
+                "showTitle": true,
+                "description": "Dato oficial cargado con dlt. Un año sin barra aún no está publicado",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "bm_fob",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "contexto",
+                  "fields": [
+                    {
+                      "name": "anio",
+                      "expression": "`anio`"
+                    },
+                    {
+                      "name": "exportaciones_fob_usd",
+                      "expression": "`exportaciones_fob_usd`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "anio",
+                  "displayName": "Año",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "exportaciones_fob_usd",
+                  "displayName": "FOB (USD)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "title": "6b. Exportaciones FOB del proyecto (USD, sintético)",
+                "showTitle": true,
+                "description": "Contexto: no es comparable con el dato oficial",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 9,
+            "width": 3,
+            "height": 5
+          }
+        }
+      ]
+    }
+  ]
+}
