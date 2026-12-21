@@ -2,6 +2,8 @@
 
 `comercio_exterior.lvdash.json` es la definición del tablero para **Databricks AI/BI Dashboards**. Lee solo tablas de `ss2_grupo13.gold`, a través del SQL warehouse. Los indicadores están definidos en [`../docs/kpis.md`](../docs/kpis.md).
 
+**Tablero publicado:** [Comercio exterior - Grupo 13](https://dbc-0dc71954-eaef.cloud.databricks.com/dashboardsv3/01f1fd792bb71d77b057efc0d94bfd41/published) (requiere una cuenta del workspace).
+
 ## Contenido
 
 | Página | Visualización | Tabla gold | KPI |
@@ -40,28 +42,28 @@ Así el orden queda: bronze → silver → gold → control → tablero, todo di
 
 ## Hallazgos y recomendación
 
-Cifras de diciembre de 2026 con corte 21/12/2026 13:22 (Guatemala), medidas en el entorno descrito en [`../docs/reconciliacion.md`](../docs/reconciliacion.md). Los datos son sintéticos y el despliegue oficial tendrá otros valores: antes de presentar se actualizan con las consultas indicadas.
+Cifras del despliegue oficial, de diciembre de 2026 y con corte 21/12/2026 14:49 (Guatemala). Los datos son sintéticos y cambian con cada corrida del simulador: antes de presentar se actualizan con las consultas indicadas.
 
-### 1. El cumplimiento global esconde a los dos capítulos más importantes
+### 1. Los dos capítulos con la meta más alta son los más atrasados
 
-El total llega a **111.72 %** de la meta, pero **30 Productos farmacéuticos** va en **43.44 %** y **61 Prendas de punto** en **43.70 %**. Juntos representan el **80.2 %** de la meta del mes (20.2 de 25.2 millones de USD). El total se ve bien porque capítulos con metas pequeñas las superan varias veces.
+Las exportaciones llevan **48.37 %** de la meta del mes. **61 Prendas de punto** va en **18.81 %** y **30 Productos farmacéuticos** en **21.58 %**; juntos concentran el **80.2 %** de la meta (20.2 de 25.2 millones de USD). **09 Café, té y especias** también está por debajo, con 58.64 %. Los otros cinco capítulos con meta ya la superaron, pero son metas pequeñas y no compensan.
 
 *Fuente:* `analisis/04_ranking_capitulos.sql`.
 
-### 2. Una parte del valor cambia después de aceptada la declaración
+### 2. Pocas correcciones concentran casi todo el valor rectificado
 
-En un día se anularon **19 DUA** y se hicieron **115 rectificaciones**. El cambio neto fue de solo **−62,577 USD**, pero la magnitud corregida suma **800,857 USD**: quien mire solo el neto no ve casi 13 veces más movimiento.
+Entre el 20 y el 21 de diciembre hubo **108 rectificaciones** por **2.32 millones de USD** en magnitud absoluta, y un efecto neto de **−1.76 millones**. Solo **4 de ellas suman el 70 %** del monto corregido, y todas son importaciones de octubre y noviembre. La mayor, en `DUA-2026-0001199`, bajó una línea de 9.05 a 8.18 millones.
 
-*Fuente:* `analisis/05_cambios_cdc.sql`. Solo es visible con CDC.
+*Fuente:* `analisis/05_cambios_cdc.sql` y el detalle de `bronze.cdc_eventos_validos`. Solo es visible con CDC.
 
 ### 3. El data warehouse de la Fase 1 sobrestima las exportaciones del mes
 
-Reporta **1,139,193 USD** de más (**2.12 %**), que corresponden a 12 DUA anuladas que la marca de agua no detecta. Gold coincide con la fuente al centavo.
+Reporta **647,230 USD** de más (**2.82 %**), que corresponden a 5 DUA anuladas que la marca de agua no detecta. Gold coincide con la fuente al centavo. En esos dos días se anularon 30 DUA en total, contando importaciones y exportaciones.
 
 *Fuente:* [`../docs/reconciliacion.md`](../docs/reconciliacion.md).
 
 ### Recomendación
 
-**Dar seguimiento semanal a los capítulos 30 y 61, no al porcentaje global,** y tomar la cifra oficial de exportaciones de gold. Con los datos actuales, a esos dos capítulos les faltan **11.4 millones de USD** para llegar a su meta de diciembre.
+**Dar seguimiento semanal a los capítulos 30 y 61:** les faltan **16.1 millones de USD** para llegar a su meta de diciembre. Además, **revisar toda rectificación mayor a 200,000 USD** antes de aceptarla, y tomar de gold la cifra oficial de exportaciones.
 
-**Límite del análisis:** el simulador concentra operaciones en pocos días y elige los productos al azar. Los cumplimientos muy altos de otros capítulos vienen de ahí y no deben leerse como crecimiento real.
+**Límite del análisis:** el simulador concentra operaciones en pocos días y elige los productos al azar. Los cumplimientos de más de 200 % en capítulos con metas pequeñas vienen de ahí y no deben leerse como crecimiento real.
