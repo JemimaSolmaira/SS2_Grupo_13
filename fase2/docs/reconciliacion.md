@@ -4,19 +4,18 @@ Grupo 13 · Dominio `comercio_exterior`
 
 **Indicador:** exportaciones FOB en USD, KPI 1 de [`kpis.md`](kpis.md).
 **Periodo:** `fecha_aceptacion` en `[2026-12-01, 2027-01-01)`.
-**Corte:** 21/12/2026 13:22:27 (Guatemala), hora del último cambio en la fuente. El simulador quedó detenido hasta terminar los tres cálculos.
+**Entorno:** despliegue oficial del grupo y catálogo `ss2_grupo13` de Databricks.
+**Corte:** 21/12/2026 14:49:35 (Guatemala), hora del último cambio en la fuente. Las tres consultas se ejecutaron ese día entre las 15:18 y las 15:30, sin cambios nuevos en la fuente.
 
 ## 1. Resultado
 
 | Sistema | FOB exportado (USD) | Líneas | DUA | Diferencia contra la fuente |
 |---|---:|---:|---:|---:|
-| Fuente (`oltp`) | 53,703,798.42 | 1,076 | 444 | — |
-| Gold (CDC) | 53,703,798.42 | 1,076 | 444 | **0.00** |
-| DW Fase 1 (marca de agua) | 54,842,991.49 | 1,101 | 456 | **+1,139,193.07 (+2.12 %)** |
+| Fuente (`oltp`) | 22,968,505.47 | 456 | 181 | — |
+| Gold (CDC) | 22,968,505.47 | 456 | 181 | **0.00** |
+| DW Fase 1 (marca de agua) | 23,615,735.77 | 471 | 186 | **+647,230.30 (+2.82 %)** |
 
-**El valor correcto es el de la fuente y gold.** El DW suma 12 DUA que ya no existen.
-
-> **Entorno de esta medición.** Se hizo en un despliegue completo e independiente: fuente del kit, Debezium, Kafka y el consumidor de `airflow/scripts/`, con los notebooks de `lakehouse/` ejecutados en Spark 4.0 y Delta 4.0 locales en lugar de Databricks. Los montos dependen de lo que haya generado el simulador en cada fuente, así que en el despliegue oficial serán otros. Allí se repiten las mismas consultas con el procedimiento de la sección 5.
+**El valor correcto es el de la fuente y gold.** El DW suma 5 DUA que ya no existen.
 
 ## 2. Consultas
 
@@ -71,34 +70,42 @@ Se comparó línea por línea el DW contra la fuente:
 
 | Causa posible | Líneas | Efecto (USD) |
 |---|---:|---:|
-| Líneas en el DW que ya no existen en la fuente | 25 (12 DUA) | +1,139,193.07 |
+| Líneas en el DW que ya no existen en la fuente | 15 (5 DUA) | +647,230.30 |
 | Líneas en ambos con valor distinto | 0 | 0.00 |
 | Líneas válidas de la fuente que faltan en el DW | 0 | 0.00 |
-| **Total explicado** | | **+1,139,193.07** |
+| **Total explicado** | | **+647,230.30** |
 
 La diferencia se explica por completo con los **borrados**. El DW extrae las filas con `actualizado_en` mayor que la última marca; una fila borrada ya no está para ser leída, y el DW conserva su última copia. Esta limitación está documentada en el ADR-0001.
 
 Las correcciones de FOB **no** generan diferencia, porque cambian `actualizado_en` y la marca de agua sí las recoge.
 
-### Las 12 DUA
+### Las 5 DUA
 
-| Cuándo se borraron | DUA | ¿Hay evento `d` en bronze? |
+Las cinco tienen su evento `d` en `bronze.cdc_eventos`, así que gold las excluyó:
+
+| DUA | Borrada en la fuente (Guatemala) | Lote |
 |---|---|---|
-| 21/12/2026, con el conector activo | S0008618, S0008760, S0009086, S0009150, S0009320, S0009538, S0009594 | Sí |
-| 15/12/2026, antes de registrar el conector | S0008540, S0008588, S0008776, S0008792, S0009274 | No |
-
-Todas llevan el prefijo `DUA-2026-`. En ambos grupos gold es correcto, pero por razones distintas:
-
-- **Con el conector activo:** llegó el evento `d` y silver marcó la DUA con `is_deleted = true`.
-- **Antes del conector:** la DUA ya no existía cuando se tomó el snapshot, así que nunca entró a bronze. El CDC no puede contar esas anulaciones y el KPI 3 no las incluye.
+| DUA-2026-S0008528 | 20/12/2026 15:15:28 | `3abf147324f13dff9563` |
+| DUA-2026-S0008694 | 21/12/2026 14:42:32 | `ddef659f4fc29e8bd912` |
+| DUA-2026-S0008616 | 21/12/2026 14:45:20 | `ddef659f4fc29e8bd912` |
+| DUA-2026-S0008648 | 21/12/2026 14:46:33 | `908bc82de5d8cbc3b661` |
+| DUA-2026-S0008940 | 21/12/2026 14:47:21 | `908bc82de5d8cbc3b661` |
 
 ### Todo el historial
 
-Sin limitar el mes ni el tipo de operación, el DW conserva **99 líneas** borradas en la fuente, por **52,094,459.94 USD**.
+Sin limitar el mes ni el tipo de operación, el DW conserva **88 líneas** borradas en la fuente, por **44,935,765.65 USD**.
+
+### Límite del CDC
+
+El CDC solo registra borrados desde que se activó el conector. Una DUA borrada antes no aparece en el snapshot inicial: gold da el monto correcto, pero el KPI 3 no puede contar esa anulación.
+
+Esto se comprobó en un despliegue local independiente, con otra carga simulada. El DW sumaba 12 DUA borradas de más (1,139,193.07 USD): 7 tenían evento `d` y 5 se habían borrado antes de registrar el conector. Gold coincidió con la fuente en ambos casos.
 
 ## 4. Efecto del filtro de calidad
 
-Sin el filtro, la fuente suma 51,953,929.78 USD en 1,113 líneas. Las 37 líneas adicionales tienen FOB negativo (errores que el simulador introduce a propósito) y restan 1,749,868.64 USD. No es una diferencia entre sistemas: los tres las excluyen, el DW en `control.cuarentena` y gold en `silver.cuarentena_eventos`.
+Sin el filtro, la fuente suma 22,197,555.70 USD en 471 líneas. Las 15 líneas adicionales tienen FOB negativo (errores que el simulador introduce a propósito) y restan 770,949.77 USD. No es una diferencia entre sistemas: los tres las excluyen, el DW en `control.cuarentena` y gold en `silver.cuarentena_eventos`.
+
+Que también sean 471 líneas, como en el DW, es coincidencia: allí son 456 válidas más 15 borradas; aquí, 456 válidas más 15 negativas.
 
 ## 5. Cómo repetirla en vivo
 
