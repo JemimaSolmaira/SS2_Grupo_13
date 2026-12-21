@@ -84,19 +84,20 @@ ok.write.format("delta").mode("overwrite").option("overwriteSchema", "true").sav
 # COMMAND ----------
 # ===== BANCO MUNDIAL / dlt (2.5) =====
 T_BMB, T_BMS = t(BRONZE, "banco_mundial"), t(SILVER, "banco_mundial")
-spark.sql(f"""CREATE TABLE IF NOT EXISTS {T_BMB} (indicador STRING, indicador_nombre STRING,
-  pais_iso3 STRING, anio INT, valor DOUBLE, fuente STRING, lote STRING, ingestado_dlt STRING,
-  archivo STRING, cargado_en TIMESTAMP) USING DELTA""")
 
 raw = (spark.read.option("recursiveFileLookup", "true").option("pathGlobFilter", "*.jsonl*")
        .json(VOLUMEN_API))
-(raw.select("indicador", "indicador_nombre", "pais_iso3", F.col("anio").cast("int"),
-            F.col("valor").cast("double"), "fuente", F.col("_batch_id").alias("lote"),
-            F.col("_ingested_at").alias("ingestado_dlt"),
+(raw.select("indicador", "indicador_nombre", "pais_iso3",
+            F.col("anio").cast("int").alias("anio"),
+            F.col("valor").cast("double").alias("valor"), "fuente",
+            F.col("_batch_id").alias("lote"),
             F.col("_metadata.file_path").alias("archivo"),
-            F.current_timestamp().alias("cargado_en"))
+            F.col("_ingested_at").cast("timestamp").alias("ingestado_en"),
+            F.to_json(F.struct(*[F.col(c) for c in raw.columns])).alias("raw"))
     .dropDuplicates(["lote", "indicador", "anio", "pais_iso3"])
     .createOrReplaceTempView("bm_nuevo"))
+
+# Bronze: solo inserta lo que no existe (idempotente)
 spark.sql(f"""MERGE INTO {T_BMB} t USING bm_nuevo s
   ON t.lote=s.lote AND t.indicador=s.indicador AND t.anio=s.anio AND t.pais_iso3=s.pais_iso3
   WHEN NOT MATCHED THEN INSERT *""")
@@ -104,11 +105,11 @@ spark.sql(f"""MERGE INTO {T_BMB} t USING bm_nuevo s
 # Silver: revisión más reciente por indicador, año y país; valor numérico no nulo
 (spark.table(T_BMB).filter("valor IS NOT NULL AND NOT isnan(valor)")
    .withColumn("rn", F.row_number().over(Window.partitionBy("indicador", "anio", "pais_iso3")
-               .orderBy(F.col("ingestado_dlt").desc(), F.col("lote").desc())))
-   .filter("rn = 1").drop("rn").createOrReplaceTempView("bm_ultimo"))
-spark.sql(f"""CREATE TABLE IF NOT EXISTS {T_BMS} USING DELTA AS SELECT * FROM bm_ultimo WHERE 1=0""")
+               .orderBy(F.col("ingestado_en").desc(), F.col("lote").desc())))
+   .filter("rn = 1").drop("rn", "raw").createOrReplaceTempView("bm_ultimo"))
+spark.sql(f"CREATE TABLE IF NOT EXISTS {T_BMS} USING DELTA AS SELECT * FROM bm_ultimo WHERE 1=0")
 spark.sql(f"""MERGE INTO {T_BMS} t USING bm_ultimo s
   ON t.indicador=s.indicador AND t.anio=s.anio AND t.pais_iso3=s.pais_iso3
-  WHEN MATCHED AND s.ingestado_dlt >= t.ingestado_dlt THEN UPDATE SET *
+  WHEN MATCHED AND s.ingestado_en >= t.ingestado_en THEN UPDATE SET *
   WHEN NOT MATCHED THEN INSERT *""")
 display(spark.table(T_BMS).orderBy("indicador", "anio"))
