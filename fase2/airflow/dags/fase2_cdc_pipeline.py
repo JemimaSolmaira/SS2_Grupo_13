@@ -1,3 +1,4 @@
+import os
 from datetime import datetime, timedelta
 
 from airflow.sdk import (
@@ -20,6 +21,11 @@ DATABRICKS_JOB_ID = 747651829197122
 DATABRICKS_BITACORA_JOB_ID = 979614504732599
 
 DATABRICKS_CONNECTION_ID = "databricks_default"
+
+# Proyecto final: el Lakeflow Job del bundle (final/nube) corre con su propio schedule en Databricks.
+# Con SS2_DISPARAR_JOB=false, este DAG solo deposita los lotes en el volumen y registra la bitácora;
+# no dispara el Job de la Fase 2. Por defecto (true) conserva el comportamiento de la Fase 2.
+DISPARAR_JOB = os.getenv("SS2_DISPARAR_JOB", "true").strip().lower() != "false"
 
 
 @dag(
@@ -58,7 +64,11 @@ def fase2_cdc_pipeline():
 
     # 2. Ejecutar Job de procesamiento CDC
 
-    ejecutar_databricks = DatabricksRunNowOperator(
+    if not DISPARAR_JOB:
+        from airflow.providers.standard.operators.empty import EmptyOperator
+        ejecutar_databricks = EmptyOperator(task_id="ejecutar_databricks")
+    else:
+      ejecutar_databricks = DatabricksRunNowOperator(
         task_id="ejecutar_databricks",
         databricks_conn_id=DATABRICKS_CONNECTION_ID,
         job_id=DATABRICKS_JOB_ID,
@@ -95,7 +105,7 @@ def fase2_cdc_pipeline():
             key="run_id"
         )
 
-        estado_job = "no_ejecutado"
+        estado_job = "no_ejecutado" if DISPARAR_JOB else "delegado_job_nube"
 
         duracion_job = None
 
@@ -207,7 +217,7 @@ def fase2_cdc_pipeline():
 
         # Conservar estado fallido del procesamiento
 
-        if not resultado or estado_job != "exitoso":
+        if not resultado or estado_job not in ("exitoso", "delegado_job_nube"):
 
             raise RuntimeError(
                 mensaje_error

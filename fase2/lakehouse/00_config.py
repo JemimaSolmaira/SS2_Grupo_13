@@ -1,6 +1,11 @@
 # Databricks notebook source
 # Databricks notebook source
-CATALOGO = "ss2_grupo13"
+# El Job del bundle pasa el catálogo como parámetro (dev y prod usan catálogos distintos).
+try:
+    dbutils.widgets.text("catalogo", "ss2_grupo13")
+    CATALOGO = dbutils.widgets.get("catalogo")
+except Exception:
+    CATALOGO = "ss2_grupo13"
 BRONZE, SILVER, GOLD = "bronze", "silver", "gold"
 VOLUMEN_CDC = f"/Volumes/{CATALOGO}/{BRONZE}/cdc_raw"
 VOLUMEN_API = f"/Volumes/{CATALOGO}/{BRONZE}/api_raw"
