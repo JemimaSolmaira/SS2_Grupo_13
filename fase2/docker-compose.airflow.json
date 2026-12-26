@@ -3,6 +3,7 @@
                      "airflow-scheduler":  {
                                                "environment":  {
                                                                    "KAFKA_BOOTSTRAP_SERVERS":  "kafka:29092",
+                                                                   "SS2_DISPARAR_JOB":  "${SS2_DISPARAR_JOB:-true}",
                                                                    "PYTHONPATH":  "/opt/airflow/dags:/opt/airflow/fase2/scripts",
                                                                    "_PIP_ADDITIONAL_REQUIREMENTS":  ""
                                                                },
@@ -16,6 +17,7 @@
                      "airflow-api-server":  {
                                                 "environment":  {
                                                                     "KAFKA_BOOTSTRAP_SERVERS":  "kafka:29092",
+                                                                    "SS2_DISPARAR_JOB":  "${SS2_DISPARAR_JOB:-true}",
                                                                     "PYTHONPATH":  "/opt/airflow/dags:/opt/airflow/fase2/scripts",
                                                                     "_PIP_ADDITIONAL_REQUIREMENTS":  ""
                                                                 },
@@ -29,6 +31,7 @@
                      "airflow-init":  {
                                           "environment":  {
                                                               "KAFKA_BOOTSTRAP_SERVERS":  "kafka:29092",
+                                                              "SS2_DISPARAR_JOB":  "${SS2_DISPARAR_JOB:-true}",
                                                               "PYTHONPATH":  "/opt/airflow/dags:/opt/airflow/fase2/scripts",
                                                               "_PIP_ADDITIONAL_REQUIREMENTS":  ""
                                                           },
@@ -42,6 +45,7 @@
                      "airflow-dag-processor":  {
                                                    "environment":  {
                                                                        "KAFKA_BOOTSTRAP_SERVERS":  "kafka:29092",
+                                                                       "SS2_DISPARAR_JOB":  "${SS2_DISPARAR_JOB:-true}",
                                                                        "PYTHONPATH":  "/opt/airflow/dags:/opt/airflow/fase2/scripts",
                                                                        "_PIP_ADDITIONAL_REQUIREMENTS":  ""
                                                                    },

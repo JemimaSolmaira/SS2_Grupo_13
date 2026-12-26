@@ -31,6 +31,12 @@ x-airflow-common: &airflow-common
 
     AIRFLOW_CONN_DW_POSTGRES: postgresql://${DW_USER}:${DW_PASSWORD}@dw-db:5432/${DW_DATABASE}
 
+    # Proyecto final: DW del que se exportan los marts a Unity Catalog (por defecto, el DW local)
+    AIRFLOW_CONN_DW_MARTS: ${DW_MARTS_URI:-postgresql://${DW_USER}:${DW_PASSWORD}@dw-db:5432/${DW_DATABASE}}
+    DATABRICKS_HOST: ${DATABRICKS_HOST:-}
+    DATABRICKS_TOKEN: ${DATABRICKS_TOKEN:-}
+    UC_CATALOGO: ${UC_CATALOGO:-ss2_grupo13}
+
     # Variante 2 (dlt): credenciales DW para pipeline API y paquetes extra
     DW_USER: ${DW_USER}
     DW_PASSWORD: ${DW_PASSWORD}

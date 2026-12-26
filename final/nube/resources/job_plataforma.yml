@@ -1,0 +1,124 @@
+resources:
+  jobs:
+    plataforma_final:
+      name: ss2_final_plataforma
+      description: >-
+        Lakeflow Job del proyecto final: bronze → silver → gold (Fase 2) → marts de la Fase 1 → gobierno de gold →
+        contrato de semántica y analítica (integrante 2) → observabilidad → tableros. Corre en la nube con su propio
+        schedule; Airflow solo deposita los lotes de CDC en el volumen.
+      max_concurrent_runs: 1
+      timeout_seconds: 5400
+      schedule:
+        quartz_cron_expression: "0 0/30 * * * ?"
+        timezone_id: America/Guatemala
+        pause_status: ${var.pausa}
+      email_notifications:
+        on_failure: [ "${var.correo_alertas}" ]
+      tags:
+        proyecto: ss2_grupo13
+        dominio: comercio_exterior
+
+      tasks:
+        # ---- Lakehouse de la Fase 2 (silver y gold) ----
+        - task_key: bronze
+          notebook_task:
+            notebook_path: ../../../fase2/lakehouse/01_bronze.py
+            base_parameters: {catalogo: "${var.catalogo}"}
+          max_retries: 2
+          min_retry_interval_millis: 60000
+          timeout_seconds: 1200
+
+        - task_key: silver_actual
+          depends_on: [{task_key: bronze}]
+          notebook_task:
+            notebook_path: ../../../fase2/lakehouse/02_silver_actual.py
+            base_parameters: {catalogo: "${var.catalogo}"}
+          max_retries: 2
+          min_retry_interval_millis: 60000
+          timeout_seconds: 1200
+
+        - task_key: silver_historia_calidad
+          depends_on: [{task_key: silver_actual}]
+          notebook_task:
+            notebook_path: ../../../fase2/lakehouse/03_silver_historia_calidad.py
+            base_parameters: {catalogo: "${var.catalogo}"}
+          max_retries: 2
+          min_retry_interval_millis: 60000
+          timeout_seconds: 1200
+
+        - task_key: gold
+          depends_on: [{task_key: silver_historia_calidad}]
+          notebook_task:
+            notebook_path: ../../../fase2/lakehouse/04_gold.py
+            base_parameters: {catalogo: "${var.catalogo}"}
+          max_retries: 2
+          min_retry_interval_millis: 60000
+          timeout_seconds: 1200
+
+        - task_key: control_gold
+          depends_on: [{task_key: gold}]
+          notebook_task:
+            notebook_path: ../../../fase2/lakehouse/05_control_job.py
+            base_parameters: {catalogo: "${var.catalogo}"}
+          max_retries: 1
+          timeout_seconds: 600
+
+        # ---- Capa gold única: marts de la Fase 1 ----
+        - task_key: marts_fase1
+          depends_on: [{task_key: control_gold}]
+          notebook_task:
+            notebook_path: ../../plataforma/01_marts_fase1.py
+            base_parameters: {catalogo: "${var.catalogo}"}
+          max_retries: 2
+          min_retry_interval_millis: 60000
+          timeout_seconds: 900
+
+        # ---- Gobierno de gold (se reaplica porque gold se recrea en cada corrida) ----
+        - task_key: gobierno_gold
+          depends_on: [{task_key: marts_fase1}]
+          notebook_task:
+            notebook_path: ../../plataforma/03_ejecutar_sql.py
+            base_parameters:
+              catalogo: "${var.catalogo}"
+              archivo: gobierno/01_comentarios_etiquetas_gold.sql
+          max_retries: 1
+          timeout_seconds: 600
+
+        # ---- Contrato con el integrante 2 ----
+        # Punto de relevo: el integrante 2 reemplaza esta tarea por metric_views → validar_metric_views → analítica
+        # → gobierno_semantica_analitica, con las salidas que fija ../docs/contratos_tareas.md. La tarea no crea datos:
+        # solo informa qué salidas del contrato existen todavía y cuáles faltan.
+        - task_key: contrato_semantica_analitica
+          depends_on: [{task_key: gobierno_gold}]
+          notebook_task:
+            notebook_path: ../../plataforma/04_contrato_semantica_analitica.py
+            base_parameters: {catalogo: "${var.catalogo}"}
+          max_retries: 0
+          timeout_seconds: 300
+
+        # ---- Observabilidad y tableros ----
+        - task_key: operacion
+          depends_on: [{task_key: contrato_semantica_analitica}]
+          notebook_task:
+            notebook_path: ../../plataforma/02_operacion.py
+            base_parameters:
+              catalogo: "${var.catalogo}"
+              sla_minutos: "${var.sla_minutos}"
+              job_id: "{{job.id}}"
+              job_run_id: "{{job.run_id}}"
+          max_retries: 1
+          timeout_seconds: 900
+
+        - task_key: refrescar_tablero_operacion
+          depends_on: [{task_key: operacion}]
+          dashboard_task:
+            dashboard_id: ${resources.dashboards.tablero_operacion.id}
+            warehouse_id: ${var.warehouse_id}
+          timeout_seconds: 600
+
+        - task_key: refrescar_tablero_comercio
+          depends_on: [{task_key: operacion}]
+          dashboard_task:
+            dashboard_id: ${resources.dashboards.tablero_comercio.id}
+            warehouse_id: ${var.warehouse_id}
+          timeout_seconds: 600

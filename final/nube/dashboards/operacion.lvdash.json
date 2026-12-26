@@ -1,0 +1,674 @@
+{
+ "datasets": [
+  {
+   "name": "sla",
+   "displayName": "Estado del SLA",
+   "queryLines": [
+    "SELECT round(latencia_ultimo_lote_min, 1) AS latencia_min,\n",
+    "       sla_minutos,\n",
+    "       round(minutos_desde_ultimo_lote, 0) AS minutos_desde_ultimo_lote,\n",
+    "       CASE WHEN cumple_sla THEN '✔ Cumple' ELSE '✖ Incumple' END AS estado,\n",
+    "       date_format(from_utc_timestamp(medido_en, 'America/Guatemala'), 'dd/MM HH:mm') AS medido\n",
+    "FROM ss2_grupo13.gold.operacion_sla ORDER BY medido_en DESC LIMIT 1\n"
+   ]
+  },
+  {
+   "name": "frescura",
+   "displayName": "Latencia por lote contra el SLA",
+   "queryLines": [
+    "SELECT from_utc_timestamp(llegada_gold, 'America/Guatemala') AS llegada, serie, minutos\n",
+    "FROM (SELECT llegada_gold, round(latencia_min, 1) AS latencia, CAST(45 AS DOUBLE) AS sla\n",
+    "      FROM ss2_grupo13.gold.operacion_lotes\n",
+    "      WHERE llegada_gold >= current_timestamp() - INTERVAL 7 DAYS AND latencia_min IS NOT NULL)\n",
+    "UNPIVOT (minutos FOR serie IN (latencia AS `Latencia del lote (min)`, sla AS `SLA (min)`))\n"
+   ]
+  },
+  {
+   "name": "calidad",
+   "displayName": "Calidad por lote",
+   "queryLines": [
+    "SELECT from_utc_timestamp(llegada_gold, 'America/Guatemala') AS llegada, lote, filas_bronze,\n",
+    "       eventos_validos, eventos_rechazados, round(100 * tasa_rechazo, 2) AS rechazo_pct\n",
+    "FROM ss2_grupo13.gold.operacion_lotes\n",
+    "WHERE llegada_gold >= current_timestamp() - INTERVAL 7 DAYS\n",
+    "ORDER BY llegada_gold DESC\n"
+   ]
+  },
+  {
+   "name": "tareas",
+   "displayName": "Duración por tarea del Job",
+   "queryLines": [
+    "SELECT task_key AS tarea, count(*) AS corridas,\n",
+    "       round(avg(duracion_min), 2) AS duracion_promedio_min,\n",
+    "       round(max(duracion_min), 2) AS duracion_maxima_min,\n",
+    "       count_if(resultado <> 'SUCCEEDED') AS corridas_no_exitosas\n",
+    "FROM ss2_grupo13.gold.operacion_tareas\n",
+    "GROUP BY task_key ORDER BY duracion_promedio_min DESC\n"
+   ]
+  },
+  {
+   "name": "corridas",
+   "displayName": "Duración de cada corrida del Job",
+   "queryLines": [
+    "SELECT from_utc_timestamp(min(inicio), 'America/Guatemala') AS inicio,\n",
+    "       round((unix_timestamp(max(fin)) - unix_timestamp(min(inicio))) / 60, 2) AS duracion_min,\n",
+    "       CASE WHEN count_if(resultado <> 'SUCCEEDED') = 0 THEN 'Exitosa' ELSE 'Con fallas' END AS resultado\n",
+    "FROM ss2_grupo13.gold.operacion_tareas GROUP BY job_run_id\n"
+   ]
+  },
+  {
+   "name": "consumo",
+   "displayName": "Consumo diario (DBU)",
+   "queryLines": [
+    "SELECT usage_date AS dia, billing_origin_product AS producto, round(sum(usage_quantity), 3) AS dbu\n",
+    "FROM system.billing.usage\n",
+    "WHERE usage_date >= current_date() - INTERVAL 30 DAYS\n",
+    "GROUP BY ALL\n"
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "name": "frescura_calidad",
+   "displayName": "Frescura y calidad",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layout": [
+    {
+     "widget": {
+      "name": "titulo",
+      "multilineTextboxSpec": {
+       "lines": [
+        "## Operación de la plataforma: frescura, calidad, duración, consumo y anomalías\nSLA de frescura: un cambio en la fuente debe estar en gold en **45 minutos o menos**. Se actualiza al final de cada corrida del Job."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 6,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "k_estado",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "sla",
+         "fields": [
+          {
+           "name": "estado",
+           "expression": "`estado`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "estado",
+         "displayName": "Estado del SLA"
+        }
+       },
+       "frame": {
+        "title": "Estado del SLA",
+        "showTitle": true,
+        "description": "Último lote procesado",
+        "showDescription": true
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 2,
+      "width": 2,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "k_latencia",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "sla",
+         "fields": [
+          {
+           "name": "latencia_min",
+           "expression": "`latencia_min`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "latencia_min",
+         "displayName": "Latencia del último lote (min)"
+        }
+       },
+       "frame": {
+        "title": "Latencia del último lote (min)",
+        "showTitle": true,
+        "description": "SLA: 45 min",
+        "showDescription": true
+       }
+      }
+     },
+     "position": {
+      "x": 2,
+      "y": 2,
+      "width": 2,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "k_desde",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "sla",
+         "fields": [
+          {
+           "name": "minutos_desde_ultimo_lote",
+           "expression": "`minutos_desde_ultimo_lote`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "minutos_desde_ultimo_lote",
+         "displayName": "Minutos desde el último lote"
+        }
+       },
+       "frame": {
+        "title": "Minutos desde el último lote",
+        "showTitle": true,
+        "description": "Si crece sin parar, revisar Airflow y el simulador",
+        "showDescription": true
+       }
+      }
+     },
+     "position": {
+      "x": 4,
+      "y": 2,
+      "width": 2,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "l_frescura",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "frescura",
+         "fields": [
+          {
+           "name": "llegada",
+           "expression": "`llegada`"
+          },
+          {
+           "name": "minutos",
+           "expression": "`minutos`"
+          },
+          {
+           "name": "serie",
+           "expression": "`serie`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "line",
+       "encodings": {
+        "x": {
+         "fieldName": "llegada",
+         "scale": {
+          "type": "temporal"
+         }
+        },
+        "y": {
+         "fieldName": "minutos",
+         "scale": {
+          "type": "quantitative"
+         }
+        },
+        "color": {
+         "fieldName": "serie",
+         "scale": {
+          "type": "categorical"
+         }
+        }
+       },
+       "frame": {
+        "title": "1. Latencia de cada lote contra el SLA (min, últimos 7 días)",
+        "showTitle": true,
+        "description": "",
+        "showDescription": false
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 4,
+      "width": 6,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "b_calidad",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "calidad",
+         "fields": [
+          {
+           "name": "llegada",
+           "expression": "`llegada`"
+          },
+          {
+           "name": "eventos_validos",
+           "expression": "`eventos_validos`"
+          },
+          {
+           "name": "eventos_rechazados",
+           "expression": "`eventos_rechazados`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "llegada",
+         "scale": {
+          "type": "temporal"
+         }
+        },
+        "y": {
+         "scale": {
+          "type": "quantitative"
+         },
+         "fields": [
+          {
+           "fieldName": "eventos_validos"
+          },
+          {
+           "fieldName": "eventos_rechazados"
+          }
+         ]
+        }
+       },
+       "frame": {
+        "title": "2. Eventos válidos y rechazados por lote (reglas de calidad)",
+        "showTitle": true,
+        "description": "",
+        "showDescription": false
+       },
+       "mark": {
+        "layout": "stack"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 10,
+      "width": 3,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "t_calidad",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "calidad",
+         "fields": [
+          {
+           "name": "llegada",
+           "expression": "`llegada`"
+          },
+          {
+           "name": "lote",
+           "expression": "`lote`"
+          },
+          {
+           "name": "filas_bronze",
+           "expression": "`filas_bronze`"
+          },
+          {
+           "name": "eventos_rechazados",
+           "expression": "`eventos_rechazados`"
+          },
+          {
+           "name": "rechazo_pct",
+           "expression": "`rechazo_pct`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "llegada",
+          "displayName": "Llegada"
+         },
+         {
+          "fieldName": "lote",
+          "displayName": "Lote"
+         },
+         {
+          "fieldName": "filas_bronze",
+          "displayName": "Filas en bronze"
+         },
+         {
+          "fieldName": "eventos_rechazados",
+          "displayName": "Rechazados"
+         },
+         {
+          "fieldName": "rechazo_pct",
+          "displayName": "Rechazo (%)"
+         }
+        ]
+       },
+       "frame": {
+        "title": "Detalle por lote",
+        "showTitle": true
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 10,
+      "width": 3,
+      "height": 6
+     }
+    }
+   ]
+  },
+  {
+   "name": "job_consumo_anomalias",
+   "displayName": "Job, consumo y anomalías",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layout": [
+    {
+     "widget": {
+      "name": "titulo2",
+      "multilineTextboxSpec": {
+       "lines": [
+        "## Duración del Job, consumo y anomalías\nDuración: tablas de sistema `system.lakeflow`. Consumo: `system.billing.usage` (DBU de la cuota gratuita)."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 6,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "t_tareas",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "tareas",
+         "fields": [
+          {
+           "name": "tarea",
+           "expression": "`tarea`"
+          },
+          {
+           "name": "corridas",
+           "expression": "`corridas`"
+          },
+          {
+           "name": "duracion_promedio_min",
+           "expression": "`duracion_promedio_min`"
+          },
+          {
+           "name": "duracion_maxima_min",
+           "expression": "`duracion_maxima_min`"
+          },
+          {
+           "name": "corridas_no_exitosas",
+           "expression": "`corridas_no_exitosas`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "tarea",
+          "displayName": "Tarea"
+         },
+         {
+          "fieldName": "corridas",
+          "displayName": "Corridas"
+         },
+         {
+          "fieldName": "duracion_promedio_min",
+          "displayName": "Promedio (min)"
+         },
+         {
+          "fieldName": "duracion_maxima_min",
+          "displayName": "Máxima (min)"
+         },
+         {
+          "fieldName": "corridas_no_exitosas",
+          "displayName": "No exitosas"
+         }
+        ]
+       },
+       "frame": {
+        "title": "3. Duración por tarea (últimos 7 días)",
+        "showTitle": true
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 2,
+      "width": 3,
+      "height": 7
+     }
+    },
+    {
+     "widget": {
+      "name": "b_corridas",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "corridas",
+         "fields": [
+          {
+           "name": "inicio",
+           "expression": "`inicio`"
+          },
+          {
+           "name": "duracion_min",
+           "expression": "`duracion_min`"
+          },
+          {
+           "name": "resultado",
+           "expression": "`resultado`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "inicio",
+         "scale": {
+          "type": "temporal"
+         }
+        },
+        "y": {
+         "fieldName": "duracion_min",
+         "scale": {
+          "type": "quantitative"
+         }
+        },
+        "color": {
+         "fieldName": "resultado",
+         "scale": {
+          "type": "categorical"
+         }
+        }
+       },
+       "frame": {
+        "title": "4. Duración de cada corrida del Job (min)",
+        "showTitle": true,
+        "description": "",
+        "showDescription": false
+       },
+       "mark": {
+        "layout": "group"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 2,
+      "width": 3,
+      "height": 7
+     }
+    },
+    {
+     "widget": {
+      "name": "b_consumo",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "consumo",
+         "fields": [
+          {
+           "name": "dia",
+           "expression": "`dia`"
+          },
+          {
+           "name": "dbu",
+           "expression": "`dbu`"
+          },
+          {
+           "name": "producto",
+           "expression": "`producto`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "dia",
+         "scale": {
+          "type": "temporal"
+         }
+        },
+        "y": {
+         "fieldName": "dbu",
+         "scale": {
+          "type": "quantitative"
+         }
+        },
+        "color": {
+         "fieldName": "producto",
+         "scale": {
+          "type": "categorical"
+         }
+        }
+       },
+       "frame": {
+        "title": "5. Consumo diario por producto (DBU, últimos 30 días)",
+        "showTitle": true,
+        "description": "",
+        "showDescription": false
+       },
+       "mark": {
+        "layout": "stack"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 9,
+      "width": 6,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "espacio_anomalias",
+      "multilineTextboxSpec": {
+       "lines": [
+        "### Espacio reservado para anomalías\nLo completa el integrante 2 con `analitica.serie_diaria_control` y `analitica.anomalias` (contrato en `final/docs/contratos_tareas.md`)."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 15,
+      "width": 6,
+      "height": 2
+     }
+    }
+   ]
+  }
+ ]
+}

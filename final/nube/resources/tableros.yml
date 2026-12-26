@@ -1,0 +1,15 @@
+resources:
+  dashboards:
+    tablero_operacion:
+      display_name: "SS2 G13 - Operación de la plataforma"
+      file_path: ../dashboards/operacion.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalogo}
+      embed_credentials: true
+
+    tablero_comercio:
+      display_name: "SS2 G13 - Comercio exterior (Fase 2)"
+      file_path: ../../../fase2/tablero/comercio_exterior.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalogo}
+      embed_credentials: true

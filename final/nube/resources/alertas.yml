@@ -1,0 +1,35 @@
+resources:
+  alerts:
+    alerta_sla_frescura:
+      display_name: "SS2 G13 - SLA de frescura incumplido"
+      warehouse_id: ${var.warehouse_id}
+      query_text: |
+        -- Último registro de operación: dispara si el último lote tardó más que el SLA en llegar a gold.
+        SELECT CASE WHEN cumple_sla THEN 0 ELSE 1 END AS incumple_sla,
+               latencia_ultimo_lote_min, sla_minutos, medido_en
+        FROM ${var.catalogo}.gold.operacion_sla
+        ORDER BY medido_en DESC
+        LIMIT 1
+      evaluation:
+        source: {name: incumple_sla, aggregation: MAX}
+        comparison_operator: GREATER_THAN
+        threshold: {value: {double_value: 0}}
+        empty_result_state: UNKNOWN
+        notification:
+          notify_on_ok: true
+          subscriptions:
+            - user_email: ${var.correo_alertas}
+      schedule:
+        quartz_cron_schedule: "0 5/30 * * * ?"
+        timezone_id: America/Guatemala
+        pause_status: ${var.pausa}
+
+    # alerta_anomalias: la agrega el integrante 2 sobre analitica.anomalias (ver ../docs/contratos_tareas.md).
+
+  volumes:
+    marts_fase1:
+      catalog_name: ${var.catalogo}
+      schema_name: bronze
+      name: marts_fase1
+      volume_type: MANAGED
+      comment: Exportación de los marts de la Fase 1 (DAG final_exportar_marts) para consolidarlos en gold.
