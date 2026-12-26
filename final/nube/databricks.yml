@@ -1,0 +1,56 @@
+# Declarative Automation Bundle del proyecto final (Grupo 13, comercio exterior).
+# Despliegue:  cd final/nube && databricks bundle validate -t dev && databricks bundle deploy -t dev
+# Los perfiles del CLI (ss2-dev, ss2-prod) viven en ~/.databrickscfg, fuera del repositorio. Ver ../.env.example.
+bundle:
+  name: ss2_grupo13_final
+
+include:
+  - resources/*.yml
+
+# El código vive fuera de esta carpeta (lakehouse de la Fase 2, plataforma y gobierno).
+# El integrante 2 agrega aquí ../semantica y ../analitica al integrar sus tareas (ver ../docs/contratos_tareas.md).
+sync:
+  paths:
+    - ../../fase2/lakehouse
+    - ../plataforma
+    - ../gobierno
+
+variables:
+  catalogo:
+    description: Catálogo de Unity Catalog del destino.
+    default: ss2_grupo13
+  warehouse_id:
+    description: SQL warehouse de los tableros, alertas y la actualización del tablero.
+    lookup:
+      warehouse: Serverless Starter Warehouse
+  correo_alertas:
+    description: Correo que recibe las fallas del Job y las alertas SQL.
+    default: ${workspace.current_user.userName}
+  sla_minutos:
+    description: SLA de frescura (minutos del cambio en la fuente a gold).
+    default: "45"
+  pausa:
+    description: Estado del schedule del Job y de las alertas.
+    default: UNPAUSED
+
+targets:
+  dev:
+    # Workspace propio de un integrante. El modo development antepone [dev <usuario>] a los nombres y pausa los schedules.
+    mode: development
+    default: true
+    workspace:
+      profile: ss2-dev
+    variables:
+      catalogo: ss2_grupo13_dev
+
+  prod:
+    # Workspace principal del grupo.
+    mode: production
+    workspace:
+      profile: ss2-prod
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalogo: ss2_grupo13
+    permissions:
+      - level: CAN_MANAGE
+        user_name: ${workspace.current_user.userName}
