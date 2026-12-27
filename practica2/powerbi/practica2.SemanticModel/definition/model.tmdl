@@ -1,0 +1,24 @@
+model Model
+	culture: es-ES
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-GT
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["dim_fecha","dim_tienda","dim_categoria","dim_producto","dim_cliente","dim_empleado","fact_ventas","fact_presupuesto","capacitacion","metas_bsc","DatabricksHost","DatabricksHttpPath"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table dim_fecha
+ref table dim_tienda
+ref table dim_categoria
+ref table dim_producto
+ref table dim_cliente
+ref table dim_empleado
+ref table fact_ventas
+ref table fact_presupuesto
+ref table capacitacion
+ref table metas_bsc
+ref table _Medidas
+

@@ -1,0 +1,28 @@
+Resultado de sql/02_validacion.sql en Databricks (workspace.practica2, Serverless Starter Warehouse)
+Ejecutado: 2026-12-27 16:00 hora de Guatemala
+
+[3] SUCCEEDED :: WITH conteos AS (
+    tabla | obtenido | esperado | resultado
+    capacitacion | 552 | 552 | OK
+    dim_categoria | 8 | 8 | OK
+    dim_cliente | 5468 | 5468 | OK
+    dim_empleado | 108 | 108 | OK
+    dim_fecha | 730 | 730 | OK
+    dim_producto | 126 | 126 | OK
+    dim_tienda | 12 | 12 | OK
+    fact_presupuesto | 2256 | 2256 | OK
+    fact_ventas | 686150 | 686150 | OK
+    metas_bsc | 10 | 10 | OK
+[4] SUCCEEDED :: WITH sumas AS (
+    suma | obtenido | esperado | resultado
+    SUM(venta_neta) de fact_ventas | 11419895.04 | 11419895.04 | OK
+    SUM(presupuesto_venta) de fact_presupuesto | 12183875.00 | 12183875.00 | OK
+[5] SUCCEEDED :: SELECT 'llaves duplicadas en dimensiones' AS control,
+    control | violaciones
+    llaves duplicadas en dimensiones | 0
+    ventas sin fecha, tienda, producto o cliente en su dimensión | 0
+    presupuesto sin fecha, tienda o categoría en su dimensión | 0
+    presupuesto con fecha que no es primer día del mes | 0
+    presupuesto duplicado por mes, tienda y categoría | 0
+    clientes sin exactamente una versión actual | 0
+    venta_neta distinta de venta_bruta - descuento | 0

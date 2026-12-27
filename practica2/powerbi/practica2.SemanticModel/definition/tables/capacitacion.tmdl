@@ -1,0 +1,65 @@
+/// Cursos recibidos por empleado, con horas.
+table capacitacion
+	lineageTag: 803070f3-ec87-4055-b9ea-35012969bc37
+
+	column capacitacion_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fe6f1a98-e28f-4c59-a33c-58d13314b50a
+		summarizeBy: none
+		sourceColumn: capacitacion_sk
+
+		annotation SummarizationSetBy = User
+
+	column empleado_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7457dab0-f575-42de-88fe-282be495f5f2
+		summarizeBy: none
+		sourceColumn: empleado_sk
+
+		annotation SummarizationSetBy = User
+
+	column fecha_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f14c19b4-a973-44da-bffe-c1e50ff94e05
+		summarizeBy: none
+		sourceColumn: fecha_sk
+
+		annotation SummarizationSetBy = User
+
+	column curso
+		dataType: string
+		lineageTag: 2c4c0324-5676-46b9-b690-c35fc5c26b58
+		summarizeBy: none
+		sourceColumn: curso
+
+		annotation SummarizationSetBy = User
+
+	column horas
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 263e8334-9b1c-4a57-85a1-9cf14fe3e162
+		summarizeBy: sum
+		sourceColumn: horas
+
+		annotation SummarizationSetBy = User
+
+	partition capacitacion = m
+		mode: import
+		source =
+				let
+				    Origen = Databricks.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalogo = Origen{[Name = "workspace", Kind = "Database"]}[Data],
+				    Esquema = Catalogo{[Name = "practica2", Kind = "Schema"]}[Data],
+				    Tabla = Esquema{[Name = "capacitacion", Kind = "Table"]}[Data]
+				in
+				    Tabla
+
+	annotation PBI_ResultType = Table
+

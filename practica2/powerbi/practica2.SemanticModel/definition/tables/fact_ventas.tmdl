@@ -1,0 +1,177 @@
+/// Una fila por línea de ticket; devoluciones con montos negativos. Corte: 2026-11-30.
+table fact_ventas
+	lineageTag: 4d5df638-5820-45ed-992a-7bceab3fad04
+
+	column venta_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0a29dd90-67b8-40ca-88b8-e36cf54de233
+		summarizeBy: none
+		sourceColumn: venta_sk
+
+		annotation SummarizationSetBy = User
+
+	column ticket_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d564e866-577d-434c-a1e6-5598c578f5e1
+		summarizeBy: none
+		sourceColumn: ticket_id
+
+		annotation SummarizationSetBy = User
+
+	column linea
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ae1daae9-85b8-40ae-879b-0bcb9081295c
+		summarizeBy: none
+		sourceColumn: linea
+
+		annotation SummarizationSetBy = User
+
+	column fecha_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 35827585-cb9d-4375-824b-7354552ab4f7
+		summarizeBy: none
+		sourceColumn: fecha_sk
+
+		annotation SummarizationSetBy = User
+
+	column tienda_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4c64b34a-7f9b-42b6-9749-5ba6722c007f
+		summarizeBy: none
+		sourceColumn: tienda_sk
+
+		annotation SummarizationSetBy = User
+
+	column producto_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e37ce23e-6a25-4caa-96cd-c520637fc45b
+		summarizeBy: none
+		sourceColumn: producto_sk
+
+		annotation SummarizationSetBy = User
+
+	column cliente_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2724cebf-0ea0-4da3-b999-20d8313f5582
+		summarizeBy: none
+		sourceColumn: cliente_sk
+
+		annotation SummarizationSetBy = User
+
+	column empleado_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d7c225d0-e8de-4fcd-b051-f433c8855369
+		summarizeBy: none
+		sourceColumn: empleado_sk
+
+		annotation SummarizationSetBy = User
+
+	column es_devolucion
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 9fb91caa-977f-4320-8a70-6a743342cfdb
+		summarizeBy: none
+		sourceColumn: es_devolucion
+
+		annotation SummarizationSetBy = User
+
+	column ticket_origen_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2e44bc1d-69be-4d7b-aa37-2a7789fcfba4
+		summarizeBy: none
+		sourceColumn: ticket_origen_id
+
+		annotation SummarizationSetBy = User
+
+	column cantidad
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6491dffb-361f-41ef-9f2a-c2721cbee5d0
+		summarizeBy: sum
+		sourceColumn: cantidad
+
+		annotation SummarizationSetBy = User
+
+	column precio_unitario
+		dataType: decimal
+		isHidden
+		formatString: \Q #,0.00
+		lineageTag: 062b088d-9766-4440-ad94-288e00ab403d
+		summarizeBy: sum
+		sourceColumn: precio_unitario
+
+		annotation SummarizationSetBy = User
+
+	column venta_bruta
+		dataType: decimal
+		isHidden
+		formatString: \Q #,0.00
+		lineageTag: 166b8ff1-ef29-4e13-85cb-3b36b94e303e
+		summarizeBy: sum
+		sourceColumn: venta_bruta
+
+		annotation SummarizationSetBy = User
+
+	column descuento
+		dataType: decimal
+		isHidden
+		formatString: \Q #,0.00
+		lineageTag: 76cdfb5f-85b2-4434-965f-cdb661e8e20b
+		summarizeBy: sum
+		sourceColumn: descuento
+
+		annotation SummarizationSetBy = User
+
+	column venta_neta
+		dataType: decimal
+		isHidden
+		formatString: \Q #,0.00
+		lineageTag: 47fb9139-6da1-4970-891f-c8a76b51a060
+		summarizeBy: sum
+		sourceColumn: venta_neta
+
+		annotation SummarizationSetBy = User
+
+	column costo
+		dataType: decimal
+		isHidden
+		formatString: \Q #,0.00
+		lineageTag: 537776ca-a762-4529-9780-5e8d0f95b9af
+		summarizeBy: sum
+		sourceColumn: costo
+
+		annotation SummarizationSetBy = User
+
+	partition fact_ventas = m
+		mode: import
+		source =
+				let
+				    Origen = Databricks.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalogo = Origen{[Name = "workspace", Kind = "Database"]}[Data],
+				    Esquema = Catalogo{[Name = "practica2", Kind = "Schema"]}[Data],
+				    Tabla = Esquema{[Name = "fact_ventas", Kind = "Table"]}[Data],
+				    Tipos = Table.TransformColumnTypes(Tabla, {{"precio_unitario", Currency.Type}, {"venta_bruta", Currency.Type}, {"descuento", Currency.Type}, {"venta_neta", Currency.Type}, {"costo", Currency.Type}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

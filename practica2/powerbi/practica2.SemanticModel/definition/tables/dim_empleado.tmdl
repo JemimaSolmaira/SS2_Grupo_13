@@ -1,0 +1,72 @@
+/// Empleados por tienda.
+table dim_empleado
+	lineageTag: 1d6e4df3-c09e-466d-8cf2-8c41b307e94a
+
+	column empleado_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a4172b18-9251-4c16-96f7-4831a1b3cf53
+		summarizeBy: none
+		sourceColumn: empleado_sk
+
+		annotation SummarizationSetBy = User
+
+	column codigo_empleado
+		dataType: string
+		lineageTag: 00a6df8c-d7b2-4a53-919d-856cddce342c
+		summarizeBy: none
+		sourceColumn: codigo_empleado
+
+		annotation SummarizationSetBy = User
+
+	column nombre_empleado
+		dataType: string
+		lineageTag: bfb1f127-ec84-4a46-9b05-3b204fe474ad
+		summarizeBy: none
+		sourceColumn: nombre_empleado
+
+		annotation SummarizationSetBy = User
+
+	column puesto
+		dataType: string
+		lineageTag: fc72c98c-919c-49c6-9c1e-2fd410b777f6
+		summarizeBy: none
+		sourceColumn: puesto
+
+		annotation SummarizationSetBy = User
+
+	column tienda_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 579d249a-c621-450a-a327-0f3ec0008366
+		summarizeBy: none
+		sourceColumn: tienda_sk
+
+		annotation SummarizationSetBy = User
+
+	column fecha_ingreso
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: ff8db3e4-3c93-4eb5-a6f8-e8e2721d2435
+		summarizeBy: none
+		sourceColumn: fecha_ingreso
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = User
+
+	partition dim_empleado = m
+		mode: import
+		source =
+				let
+				    Origen = Databricks.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalogo = Origen{[Name = "workspace", Kind = "Database"]}[Data],
+				    Esquema = Catalogo{[Name = "practica2", Kind = "Schema"]}[Data],
+				    Tabla = Esquema{[Name = "dim_empleado", Kind = "Table"]}[Data]
+				in
+				    Tabla
+
+	annotation PBI_ResultType = Table
+

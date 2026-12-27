@@ -1,0 +1,43 @@
+/// 8 categorías; filtra ventas (vía producto) y presupuesto.
+table dim_categoria
+	lineageTag: 432ee7fa-1279-43b4-ae45-68510f9ba822
+
+	column categoria_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bcf5cd3e-fd3a-445b-b931-a07d23271b95
+		summarizeBy: none
+		sourceColumn: categoria_sk
+
+		annotation SummarizationSetBy = User
+
+	column codigo_categoria
+		dataType: string
+		lineageTag: 36b3b38d-0caf-47c5-8fe9-53086b66e967
+		summarizeBy: none
+		sourceColumn: codigo_categoria
+
+		annotation SummarizationSetBy = User
+
+	column nombre_categoria
+		dataType: string
+		lineageTag: 4a32733f-2648-419c-9fba-80f3976793d6
+		summarizeBy: none
+		sourceColumn: nombre_categoria
+
+		annotation SummarizationSetBy = User
+
+	partition dim_categoria = m
+		mode: import
+		source =
+				let
+				    Origen = Databricks.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalogo = Origen{[Name = "workspace", Kind = "Database"]}[Data],
+				    Esquema = Catalogo{[Name = "practica2", Kind = "Schema"]}[Data],
+				    Tabla = Esquema{[Name = "dim_categoria", Kind = "Table"]}[Data]
+				in
+				    Tabla
+
+	annotation PBI_ResultType = Table
+

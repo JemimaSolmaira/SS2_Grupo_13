@@ -1,0 +1,44 @@
+relationship fact_ventas_fecha_sk__dim_fecha
+	fromColumn: fact_ventas.fecha_sk
+	toColumn: dim_fecha.fecha_sk
+
+relationship fact_ventas_tienda_sk__dim_tienda
+	fromColumn: fact_ventas.tienda_sk
+	toColumn: dim_tienda.tienda_sk
+
+relationship fact_ventas_producto_sk__dim_producto
+	fromColumn: fact_ventas.producto_sk
+	toColumn: dim_producto.producto_sk
+
+relationship fact_ventas_cliente_sk__dim_cliente
+	fromColumn: fact_ventas.cliente_sk
+	toColumn: dim_cliente.cliente_sk
+
+relationship dim_producto_categoria_sk__dim_categoria
+	fromColumn: dim_producto.categoria_sk
+	toColumn: dim_categoria.categoria_sk
+
+relationship fact_presupuesto_fecha_sk__dim_fecha
+	fromColumn: fact_presupuesto.fecha_sk
+	toColumn: dim_fecha.fecha_sk
+
+relationship fact_presupuesto_tienda_sk__dim_tienda
+	fromColumn: fact_presupuesto.tienda_sk
+	toColumn: dim_tienda.tienda_sk
+
+relationship fact_presupuesto_categoria_sk__dim_categoria
+	fromColumn: fact_presupuesto.categoria_sk
+	toColumn: dim_categoria.categoria_sk
+
+relationship dim_empleado_tienda_sk__dim_tienda
+	fromColumn: dim_empleado.tienda_sk
+	toColumn: dim_tienda.tienda_sk
+
+relationship capacitacion_empleado_sk__dim_empleado
+	fromColumn: capacitacion.empleado_sk
+	toColumn: dim_empleado.empleado_sk
+
+relationship capacitacion_fecha_sk__dim_fecha
+	fromColumn: capacitacion.fecha_sk
+	toColumn: dim_fecha.fecha_sk
+

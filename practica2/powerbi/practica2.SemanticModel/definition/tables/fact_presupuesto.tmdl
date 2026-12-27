@@ -1,0 +1,88 @@
+/// Presupuesto por mes, tienda y categoría (fecha_sk = primer día del mes).
+table fact_presupuesto
+	lineageTag: 3977fa2f-8049-4918-bea9-85f0085ca3f7
+
+	column fecha_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 49c8f396-b931-4214-b6c5-a816f4e07db7
+		summarizeBy: none
+		sourceColumn: fecha_sk
+
+		annotation SummarizationSetBy = User
+
+	column anio
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d4812528-35d3-4d10-aa82-ab8e821f1dfd
+		summarizeBy: none
+		sourceColumn: anio
+
+		annotation SummarizationSetBy = User
+
+	column mes
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3334a83a-d081-47f8-8229-687e4220a18e
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation SummarizationSetBy = User
+
+	column tienda_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bf1b1f1e-fe0d-41a9-8174-eb62b6660166
+		summarizeBy: none
+		sourceColumn: tienda_sk
+
+		annotation SummarizationSetBy = User
+
+	column categoria_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e4da4463-0902-409f-b836-be657a8f5f45
+		summarizeBy: none
+		sourceColumn: categoria_sk
+
+		annotation SummarizationSetBy = User
+
+	column presupuesto_venta
+		dataType: decimal
+		isHidden
+		formatString: \Q #,0.00
+		lineageTag: 7840b6de-a36d-4ded-9075-5d5a01d47020
+		summarizeBy: sum
+		sourceColumn: presupuesto_venta
+
+		annotation SummarizationSetBy = User
+
+	column presupuesto_margen
+		dataType: decimal
+		isHidden
+		formatString: \Q #,0.00
+		lineageTag: 12c45701-4300-4a02-a313-41dcbf19409d
+		summarizeBy: sum
+		sourceColumn: presupuesto_margen
+
+		annotation SummarizationSetBy = User
+
+	partition fact_presupuesto = m
+		mode: import
+		source =
+				let
+				    Origen = Databricks.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalogo = Origen{[Name = "workspace", Kind = "Database"]}[Data],
+				    Esquema = Catalogo{[Name = "practica2", Kind = "Schema"]}[Data],
+				    Tabla = Esquema{[Name = "fact_presupuesto", Kind = "Table"]}[Data],
+				    Tipos = Table.TransformColumnTypes(Tabla, {{"presupuesto_venta", Currency.Type}, {"presupuesto_margen", Currency.Type}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

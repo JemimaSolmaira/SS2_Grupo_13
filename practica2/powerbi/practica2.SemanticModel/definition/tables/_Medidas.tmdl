@@ -1,0 +1,14 @@
+/// Tabla de medidas. Todas las medidas explícitas van aquí, organizadas en carpetas.
+table _Medidas
+	lineageTag: 4eb131da-7c3f-45cb-aa8c-9ed7ae45462d
+
+	column Columna
+		isHidden
+		lineageTag: 620c20ff-bc7e-424f-b646-fbcf60b5a302
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Columna]
+
+	partition _Medidas = calculated
+		source = ROW ( "Columna", 0 )
+

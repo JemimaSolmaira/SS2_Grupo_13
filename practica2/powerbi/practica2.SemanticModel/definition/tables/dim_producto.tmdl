@@ -1,0 +1,109 @@
+/// 126 productos con categoría, subcategoría y marca.
+table dim_producto
+	lineageTag: 583d6fc5-f52e-45fc-8ac9-2b3d4472863b
+
+	column producto_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 150f76f2-b66e-4677-992b-e409bd5808e3
+		summarizeBy: none
+		sourceColumn: producto_sk
+
+		annotation SummarizationSetBy = User
+
+	column codigo_producto
+		dataType: string
+		lineageTag: cd30ca93-d6dd-46f2-abd8-a60eceaaa221
+		summarizeBy: none
+		sourceColumn: codigo_producto
+
+		annotation SummarizationSetBy = User
+
+	column nombre_producto
+		dataType: string
+		lineageTag: 3b9eeae5-5e5f-4a16-9076-b09593459285
+		summarizeBy: none
+		sourceColumn: nombre_producto
+
+		annotation SummarizationSetBy = User
+
+	column categoria_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ddb5f9b4-ec53-4399-a91d-5512ff8c4de3
+		summarizeBy: none
+		sourceColumn: categoria_sk
+
+		annotation SummarizationSetBy = User
+
+	column subcategoria
+		dataType: string
+		lineageTag: 2aa1dc3c-c5e6-4a86-b8b7-60f15fb098d2
+		summarizeBy: none
+		sourceColumn: subcategoria
+
+		annotation SummarizationSetBy = User
+
+	column marca
+		dataType: string
+		lineageTag: f1a5d6f1-de54-497c-8dea-0356a9c2e40c
+		summarizeBy: none
+		sourceColumn: marca
+
+		annotation SummarizationSetBy = User
+
+	column precio_lista
+		dataType: decimal
+		formatString: \Q #,0.00
+		lineageTag: 2abb1ec1-aa86-4243-b0b6-7d2bc6905335
+		summarizeBy: none
+		sourceColumn: precio_lista
+
+		annotation SummarizationSetBy = User
+
+	column costo_lista
+		dataType: decimal
+		formatString: \Q #,0.00
+		lineageTag: 39efacd2-0c3f-4155-8a24-96e37b0886b6
+		summarizeBy: none
+		sourceColumn: costo_lista
+
+		annotation SummarizationSetBy = User
+
+	/// Nombre de la categoría, para la jerarquía categoría > subcategoría > producto.
+	column categoria = RELATED ( dim_categoria[nombre_categoria] )
+		dataType: string
+		lineageTag: 9a3c084e-0a9c-483b-b101-a7e0d3f75178
+		summarizeBy: none
+
+	hierarchy Producto
+		lineageTag: ce18a83e-fa57-4ab9-b05c-9915e6a8df7b
+
+		level Categoría
+			lineageTag: 0e255aeb-f0c2-4439-96ed-32fbf8ab59b7
+			column: categoria
+
+		level Subcategoría
+			lineageTag: 5b0e2078-840b-46e2-a10d-6730f9937c70
+			column: subcategoria
+
+		level Producto
+			lineageTag: 1cf52e09-f0df-492a-9c69-c130d41b6811
+			column: nombre_producto
+
+	partition dim_producto = m
+		mode: import
+		source =
+				let
+				    Origen = Databricks.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalogo = Origen{[Name = "workspace", Kind = "Database"]}[Data],
+				    Esquema = Catalogo{[Name = "practica2", Kind = "Schema"]}[Data],
+				    Tabla = Esquema{[Name = "dim_producto", Kind = "Table"]}[Data],
+				    Tipos = Table.TransformColumnTypes(Tabla, {{"precio_lista", Currency.Type}, {"costo_lista", Currency.Type}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

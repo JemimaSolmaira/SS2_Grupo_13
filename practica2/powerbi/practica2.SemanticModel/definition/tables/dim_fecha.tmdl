@@ -1,0 +1,157 @@
+/// Un día por fila, 2025-01-01 a 2026-12-31. Tabla de fechas marcada.
+table dim_fecha
+	lineageTag: 56719c61-764c-4502-a286-3ffcf8741df2
+	dataCategory: Time
+
+	column fecha_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 184f77b2-8f2f-41fe-b0d7-e55ad8448a20
+		summarizeBy: none
+		sourceColumn: fecha_sk
+
+		annotation SummarizationSetBy = User
+
+	column fecha
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: 552ee122-8cad-407d-b0b5-8b1e666601e0
+		summarizeBy: none
+		sourceColumn: fecha
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = User
+
+	column dia
+		dataType: int64
+		formatString: 0
+		lineageTag: d087ae17-6d40-40e7-8ef7-55dfd9732090
+		summarizeBy: none
+		sourceColumn: dia
+
+		annotation SummarizationSetBy = User
+
+	column mes
+		dataType: int64
+		formatString: 0
+		lineageTag: 03197889-ca71-4187-b606-b9a99487d6aa
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation SummarizationSetBy = User
+
+	column nombre_mes
+		dataType: string
+		lineageTag: 921cf7be-a2db-4e70-b5fd-8667a537fe1b
+		summarizeBy: none
+		sourceColumn: nombre_mes
+		sortByColumn: mes
+
+		annotation SummarizationSetBy = User
+
+	column trimestre
+		dataType: int64
+		formatString: 0
+		lineageTag: dd39b6e8-f052-4778-a5bb-6a2bc51170b2
+		summarizeBy: none
+		sourceColumn: trimestre
+
+		annotation SummarizationSetBy = User
+
+	column anio
+		dataType: int64
+		formatString: 0
+		lineageTag: 35ccbafc-b76b-4528-9f33-7b226ea5b435
+		summarizeBy: none
+		sourceColumn: anio
+
+		annotation SummarizationSetBy = User
+
+	column anio_mes
+		dataType: string
+		isHidden
+		lineageTag: e179390e-1eab-4a69-a46c-93e07dfcc898
+		summarizeBy: none
+		sourceColumn: anio_mes
+
+		annotation SummarizationSetBy = User
+
+	column dia_semana
+		dataType: int64
+		formatString: 0
+		lineageTag: c8c750d7-4858-4bf7-a4b6-169c545f3302
+		summarizeBy: none
+		sourceColumn: dia_semana
+
+		annotation SummarizationSetBy = User
+
+	column nombre_dia
+		dataType: string
+		lineageTag: a777078c-2cd6-4b48-b606-e8950d968e50
+		summarizeBy: none
+		sourceColumn: nombre_dia
+		sortByColumn: dia_semana
+
+		annotation SummarizationSetBy = User
+
+	column es_fin_de_semana
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 2c843393-01a4-49c0-8074-e57490bc1ee9
+		summarizeBy: none
+		sourceColumn: es_fin_de_semana
+
+		annotation SummarizationSetBy = User
+
+	column es_feriado
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 89f79c8c-6a18-4c8e-ad55-5f56dbf1e6b7
+		summarizeBy: none
+		sourceColumn: es_feriado
+
+		annotation SummarizationSetBy = User
+
+	column nombre_feriado
+		dataType: string
+		lineageTag: 0c91bf3c-dcbb-43a5-9e83-67ae0c9eba03
+		summarizeBy: none
+		sourceColumn: nombre_feriado
+
+		annotation SummarizationSetBy = User
+
+	hierarchy Calendario
+		lineageTag: 98932c1d-cb88-4275-9aee-0f0a551729a0
+
+		level Año
+			lineageTag: be5840b9-a290-436d-96e1-56b1f247e5d4
+			column: anio
+
+		level Trimestre
+			lineageTag: 7b5315d0-2134-479c-ad7e-84103cd90cd7
+			column: trimestre
+
+		level Mes
+			lineageTag: 33d7db6e-6bde-4ef5-9e97-394a2bbeea89
+			column: nombre_mes
+
+		level Día
+			lineageTag: c3d4e86c-7cd4-42ec-8bd6-dce9391c0a16
+			column: dia
+
+	partition dim_fecha = m
+		mode: import
+		source =
+				let
+				    Origen = Databricks.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalogo = Origen{[Name = "workspace", Kind = "Database"]}[Data],
+				    Esquema = Catalogo{[Name = "practica2", Kind = "Schema"]}[Data],
+				    Tabla = Esquema{[Name = "dim_fecha", Kind = "Table"]}[Data]
+				in
+				    Tabla
+
+	annotation PBI_ResultType = Table
+

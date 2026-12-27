@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "practica2"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "30dc4b40-3a68-458f-b21f-ddaa30d5d0b2"
+  }
+}

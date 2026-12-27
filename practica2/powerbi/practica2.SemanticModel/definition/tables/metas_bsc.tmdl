@@ -1,0 +1,76 @@
+/// Meta, umbral y sentido de los 10 indicadores del BSC (tabla de parámetros, sin relaciones).
+table metas_bsc
+	lineageTag: c27d6252-2795-4b0d-a89e-da461b7baf24
+
+	column indicador_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 68cf34ce-aa82-44cc-86fb-9cbd1c1cbd31
+		summarizeBy: none
+		sourceColumn: indicador_id
+
+		annotation SummarizationSetBy = User
+
+	column perspectiva
+		dataType: string
+		lineageTag: 3a427f4b-3c9e-487a-91a0-1810165983ec
+		summarizeBy: none
+		sourceColumn: perspectiva
+
+		annotation SummarizationSetBy = User
+
+	column indicador
+		dataType: string
+		lineageTag: 1c715fe0-dc9d-4a9d-a5de-89162e608b26
+		summarizeBy: none
+		sourceColumn: indicador
+
+		annotation SummarizationSetBy = User
+
+	column unidad
+		dataType: string
+		lineageTag: 71ede154-3f5b-48f9-9166-1f0ee0f207da
+		summarizeBy: none
+		sourceColumn: unidad
+
+		annotation SummarizationSetBy = User
+
+	column meta
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 96eb9134-c6ef-4131-a230-cd2c426ca8cc
+		summarizeBy: none
+		sourceColumn: meta
+
+		annotation SummarizationSetBy = User
+
+	column umbral_alerta
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 2f4df62f-c005-4950-9c33-a3b4ee8987ae
+		summarizeBy: none
+		sourceColumn: umbral_alerta
+
+		annotation SummarizationSetBy = User
+
+	column sentido
+		dataType: string
+		lineageTag: c4c65c60-a2da-49ab-8c75-7828c01a9ac1
+		summarizeBy: none
+		sourceColumn: sentido
+
+		annotation SummarizationSetBy = User
+
+	partition metas_bsc = m
+		mode: import
+		source =
+				let
+				    Origen = Databricks.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalogo = Origen{[Name = "workspace", Kind = "Database"]}[Data],
+				    Esquema = Catalogo{[Name = "practica2", Kind = "Schema"]}[Data],
+				    Tabla = Esquema{[Name = "metas_bsc", Kind = "Table"]}[Data]
+				in
+				    Tabla
+
+	annotation PBI_ResultType = Table
+
