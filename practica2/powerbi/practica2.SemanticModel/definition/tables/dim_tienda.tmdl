@@ -1,0 +1,93 @@
+/// 12 tiendas con región, departamento y fecha de apertura.
+table dim_tienda
+	lineageTag: 72d7c1c9-41a2-4b2a-902b-9bcc24d2c3c8
+
+	column tienda_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6fae8ebf-bf1b-4231-bab4-4a30ceddfc70
+		summarizeBy: none
+		sourceColumn: tienda_sk
+
+		annotation SummarizationSetBy = User
+
+	column codigo_tienda
+		dataType: string
+		lineageTag: 4842cc92-8626-4369-93a0-3526e2895ef6
+		summarizeBy: none
+		sourceColumn: codigo_tienda
+
+		annotation SummarizationSetBy = User
+
+	column nombre_tienda
+		dataType: string
+		lineageTag: 647f9567-b904-42d9-85d2-fcb4a76b2ac9
+		summarizeBy: none
+		sourceColumn: nombre_tienda
+
+		annotation SummarizationSetBy = User
+
+	column municipio
+		dataType: string
+		lineageTag: 8422a7d7-a667-472d-8d9a-908fc8747699
+		summarizeBy: none
+		sourceColumn: municipio
+
+		annotation SummarizationSetBy = User
+
+	column departamento
+		dataType: string
+		lineageTag: 167bc3aa-f547-4b0b-9db2-e137a26609fa
+		summarizeBy: none
+		sourceColumn: departamento
+
+		annotation SummarizationSetBy = User
+
+	column region
+		dataType: string
+		lineageTag: a4bf5c6c-1aaa-4504-9445-7e7a12774b16
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = User
+
+	column fecha_apertura
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: d20f2efc-4b1d-4886-8283-9180bd68acb1
+		summarizeBy: none
+		sourceColumn: fecha_apertura
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = User
+
+	hierarchy Geografía
+		lineageTag: f0ddf894-a86e-4665-9af8-eb3948cef26a
+
+		level Región
+			lineageTag: d4e3bbf9-0dac-4207-9646-a9775f2f75ad
+			column: region
+
+		level Departamento
+			lineageTag: 9cc0cb47-6275-426b-b372-5e9705bd60ab
+			column: departamento
+
+		level Tienda
+			lineageTag: dabd1588-3b5f-4d0e-a0af-e1b20d605164
+			column: nombre_tienda
+
+	partition dim_tienda = m
+		mode: import
+		source =
+				let
+				    Origen = Databricks.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalogo = Origen{[Name = "workspace", Kind = "Database"]}[Data],
+				    Esquema = Catalogo{[Name = "practica2", Kind = "Schema"]}[Data],
+				    Tabla = Esquema{[Name = "dim_tienda", Kind = "Table"]}[Data]
+				in
+				    Tabla
+
+	annotation PBI_ResultType = Table
+

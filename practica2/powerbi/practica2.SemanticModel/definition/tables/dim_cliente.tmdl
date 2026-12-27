@@ -1,0 +1,102 @@
+/// Clientes SCD tipo 2: una fila por versión del segmento. Clave 0 = Consumidor final.
+table dim_cliente
+	lineageTag: 8e662ee0-4352-4fbc-b010-8a4b59e6e5ff
+
+	column cliente_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 748b1cf4-42a7-4d15-b0c3-54cbd0978f65
+		summarizeBy: none
+		sourceColumn: cliente_sk
+
+		annotation SummarizationSetBy = User
+
+	column cliente_id
+		dataType: string
+		lineageTag: 0ce89065-1ad7-4ded-8609-69552413d10e
+		summarizeBy: none
+		sourceColumn: cliente_id
+
+		annotation SummarizationSetBy = User
+
+	column nombre_cliente
+		dataType: string
+		lineageTag: fd4296cb-bc57-4bf4-bf7f-e1d4d8d2b332
+		summarizeBy: none
+		sourceColumn: nombre_cliente
+
+		annotation SummarizationSetBy = User
+
+	column municipio
+		dataType: string
+		lineageTag: a1c56532-8a89-4bf0-8c1c-bc05be84c0c3
+		summarizeBy: none
+		sourceColumn: municipio
+
+		annotation SummarizationSetBy = User
+
+	/// Segmento de esta versión: el que tenía el cliente al comprar.
+	column segmento
+		dataType: string
+		lineageTag: 42d2c6f7-c319-456a-802a-8c8000b0ba6d
+		summarizeBy: none
+		sourceColumn: segmento
+
+		annotation SummarizationSetBy = User
+
+	column fecha_inicio
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: b69667e0-3f91-436d-a74e-81327b71848e
+		summarizeBy: none
+		sourceColumn: fecha_inicio
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = User
+
+	column fecha_fin
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 4c20ceca-e4ff-4c1d-bd30-6054f98a99b9
+		summarizeBy: none
+		sourceColumn: fecha_fin
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = User
+
+	column es_actual
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: dbf8261a-fa2f-45a6-bac3-6be34520ee1a
+		summarizeBy: none
+		sourceColumn: es_actual
+
+		annotation SummarizationSetBy = User
+
+	/// Segmento de la versión vigente (es_actual) del mismo cliente_id, repetido en cada versión. segmento = al comprar; segmento_actual = hoy.
+	column segmento_actual =
+			LOOKUPVALUE (
+			    dim_cliente[segmento],
+			    dim_cliente[cliente_id], dim_cliente[cliente_id],
+			    dim_cliente[es_actual], TRUE ()
+			)
+		dataType: string
+		lineageTag: 08a335a1-8994-494c-bd63-4001ce13bc6f
+		summarizeBy: none
+
+	partition dim_cliente = m
+		mode: import
+		source =
+				let
+				    Origen = Databricks.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalogo = Origen{[Name = "workspace", Kind = "Database"]}[Data],
+				    Esquema = Catalogo{[Name = "practica2", Kind = "Schema"]}[Data],
+				    Tabla = Esquema{[Name = "dim_cliente", Kind = "Table"]}[Data]
+				in
+				    Tabla
+
+	annotation PBI_ResultType = Table
+

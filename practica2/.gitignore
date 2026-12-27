@@ -1,0 +1,26 @@
+# Datos del kit: no se versionan (se descargan de UEDI)
+*.csv
+*.zip
+datos/
+
+# Secretos y configuracion local
+.env
+.env.*
+!.env.example
+*.databrickscfg
+.databrickscfg
+*token*
+*.pem
+
+# Archivos temporales de Power BI y del sistema
+*.pbix.bak
+~$*
+.~lock*
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Archivos locales de proyectos PBIP (cache y configuracion de cada equipo)
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
