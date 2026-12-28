@@ -7,13 +7,14 @@ bundle:
 include:
   - resources/*.yml
 
-# El código vive fuera de esta carpeta (lakehouse de la Fase 2, plataforma y gobierno).
-# El integrante 2 agrega aquí ../semantica y ../analitica al integrar sus tareas (ver ../docs/contratos_tareas.md).
+# El código vive fuera de esta carpeta: lakehouse, plataforma, gobierno, semántica y analítica.
 sync:
   paths:
     - ../../fase2/lakehouse
     - ../plataforma
     - ../gobierno
+    - ../semantica
+    - ../analitica
 
 variables:
   catalogo:
@@ -42,6 +43,7 @@ targets:
       profile: ss2-dev
     variables:
       catalogo: ss2_grupo13_dev
+      pausa: PAUSED
 
   prod:
     # Workspace principal del grupo.
