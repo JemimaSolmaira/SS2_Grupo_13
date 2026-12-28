@@ -129,7 +129,22 @@ SELECT * FROM ss2_grupo13.gold.operacion_tareas ORDER BY inicio DESC LIMIT 20;
 - La duración por tarea se lee de `system.lakeflow_by_principal` (63 filas al 27/12).
 - La alerta `alerta_sla_frescura` evalúa `gold.operacion_sla` cada 30 minutos. Si la consulta no devuelve filas, la alerta se dispara, porque no hay datos frescos.
 
-## 8. Limitaciones conocidas
+## 8. Verificación de tres días de corridas programadas
 
-- **Tres días de corridas programadas:** el Job en la nube se desplegó el 27/12, así que el historial programado empieza ese día. Antes, la Fase 2 corría con un Job disparado por Airflow (`ss2_fase2_procesamiento_cdc`), con corridas exitosas del 20 al 22/12 y el 27/12 (ver `docs/costos.md`).
+La rúbrica pide evidencia de ejecuciones exitosas en **tres días distintos**. Registrar al menos una corrida `By scheduler` exitosa por día.
+
+| Fecha | Hora | Run ID | Disparador | Estado | Duración | Evidencia |
+|---|---|---:|---|---|---:|---|
+| 27/12/2026 | <!-- completar --> | <!-- completar --> | By scheduler / manual (indicar) | Succeeded | <!-- --> | <!-- captura/enlace --> |
+| 28/12/2026 | 3:00 p. m. | 952390917344001 | By scheduler | Succeeded | 20 min 41 s | ![PENDIENTE captura run 28/12](./img/job_run_2026-12-28_1500.png) |
+| 29/12/2026 | <!-- completar --> | <!-- completar --> | By scheduler | PENDIENTE | <!-- --> | <!-- captura cuando ocurra --> |
+
+Notas:
+- La fila del 28/12/2026 corresponde a una corrida programada exitosa observada; la captura debe guardarse en `final/docs/img/job_run_2026-12-28_1500.png` (o ruta equivalente) y enlazarse.
+- Las corridas fallidas del mismo día no se presentan como exitosas.
+- No usar capturas con secretos/tokens.
+
+## 9. Limitaciones conocidas
+
+- **Tres días de corridas programadas:** el Job en la nube se desplegó el 27/12, así que el historial programado empieza ese día. Antes, la Fase 2 corría con un Job disparado por Airflow (`ss2_fase2_procesamiento_cdc`), con corridas exitosas del 20 al 22/12 y el 27/12 (ver `docs/costos.md`). Falta confirmar/capturar la corrida programada exitosa del tercer día (29/12/2026 o la fecha que corresponda).
 - **Tablas de sistema:** `system.billing` y `system.lakeflow` requieren permisos que solo concede el dueño del catálogo `system`. La duración de las tareas se lee de `system.lakeflow_by_principal`. El consumo en DBU queda pendiente de ese permiso.

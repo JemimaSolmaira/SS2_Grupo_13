@@ -89,6 +89,7 @@ El tablero de AI/BI **«SS2 G13 - Operación de la plataforma»** muestra frescu
 - [Costos](docs/costos.md): consumo observado, dos optimizaciones medidas y estimación mensual.
 - [Contratos de tareas](docs/contratos_tareas.md): entradas que entrega el integrante 1 y salidas que agrega el integrante 2.
 - [Evidencias de la plataforma](docs/evidencias_plataforma.md): despliegue en dev y prod, corridas del Job, `SHOW GRANTS`, máscara y filtro de filas, certificación, linaje y SLA, con las consultas para reproducirlas.
-
 - [Informe analítico](docs/informe_analitico.md): hallazgos, escenarios y recomendaciones.
-- [Entrega al integrante 3](docs/entrega_integrante3.md): fuentes certificables y consultas de consistencia de BI.
+- [Entrega al integrante 3](docs/entrega_integrante3.md): fuentes certificables, consultas de consistencia de BI, pasos de demo/prueba integral y checklist de cierre.
+- [Evidencia integrante 3](docs/evidencia_integrante3.md): plantilla de capturas/enlaces para Power BI, self-service y Genie (sin secretos).
+- [Evaluación Genie](evaluacion/evaluacion_genie.csv): 20 preguntas con SQL de referencia, Ronda 1 registrada y Ronda 2 pendiente.
