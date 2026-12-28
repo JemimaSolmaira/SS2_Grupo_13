@@ -33,6 +33,7 @@ resources:
             base_parameters: {catalogo: "${var.catalogo}"}
           max_retries: 2
           min_retry_interval_millis: 60000
+          retry_on_timeout: true   # serverless a veces deja una consulta colgada
           timeout_seconds: 1200
 
         - task_key: silver_actual
@@ -42,6 +43,7 @@ resources:
             base_parameters: {catalogo: "${var.catalogo}"}
           max_retries: 2
           min_retry_interval_millis: 60000
+          retry_on_timeout: true   # serverless a veces deja una consulta colgada
           timeout_seconds: 1200
 
         - task_key: silver_historia_calidad
@@ -51,6 +53,7 @@ resources:
             base_parameters: {catalogo: "${var.catalogo}"}
           max_retries: 2
           min_retry_interval_millis: 60000
+          retry_on_timeout: true   # serverless a veces deja una consulta colgada
           timeout_seconds: 1200
 
         - task_key: gold
@@ -60,6 +63,7 @@ resources:
             base_parameters: {catalogo: "${var.catalogo}"}
           max_retries: 2
           min_retry_interval_millis: 60000
+          retry_on_timeout: true   # serverless a veces deja una consulta colgada
           timeout_seconds: 1200
 
         - task_key: control_gold
@@ -78,6 +82,7 @@ resources:
             base_parameters: {catalogo: "${var.catalogo}"}
           max_retries: 2
           min_retry_interval_millis: 60000
+          retry_on_timeout: true   # serverless a veces deja una consulta colgada
           timeout_seconds: 900
 
         # ---- Gobierno de gold (se reaplica porque gold se recrea en cada corrida) ----
@@ -99,7 +104,8 @@ resources:
             base_parameters: {catalogo: "${var.catalogo}"}
           max_retries: 1
           min_retry_interval_millis: 60000
-          timeout_seconds: 900
+          retry_on_timeout: true   # serverless a veces deja una consulta colgada
+          timeout_seconds: 300
 
         - task_key: validar_metric_views
           depends_on: [{task_key: metric_views}]
@@ -108,7 +114,8 @@ resources:
             base_parameters: {catalogo: "${var.catalogo}"}
           max_retries: 1
           min_retry_interval_millis: 60000
-          timeout_seconds: 600
+          retry_on_timeout: true   # serverless a veces deja una consulta colgada
+          timeout_seconds: 300
 
         - task_key: materializar_bi
           depends_on: [{task_key: validar_metric_views}]
@@ -117,7 +124,8 @@ resources:
             base_parameters: {catalogo: "${var.catalogo}"}
           max_retries: 1
           min_retry_interval_millis: 60000
-          timeout_seconds: 900
+          retry_on_timeout: true   # serverless a veces deja una consulta colgada
+          timeout_seconds: 300
 
         - task_key: analitica_descriptiva
           depends_on: [{task_key: materializar_bi}]
@@ -126,7 +134,8 @@ resources:
             base_parameters: {catalogo: "${var.catalogo}"}
           max_retries: 1
           min_retry_interval_millis: 60000
-          timeout_seconds: 900
+          retry_on_timeout: true   # serverless a veces deja una consulta colgada
+          timeout_seconds: 300
 
         - task_key: diagnostico_variacion
           depends_on: [{task_key: analitica_descriptiva}]
@@ -135,7 +144,8 @@ resources:
             base_parameters: {catalogo: "${var.catalogo}"}
           max_retries: 1
           min_retry_interval_millis: 60000
-          timeout_seconds: 600
+          retry_on_timeout: true   # serverless a veces deja una consulta colgada
+          timeout_seconds: 300
 
         - task_key: diagnostico_pareto
           depends_on: [{task_key: diagnostico_variacion}]
@@ -144,7 +154,8 @@ resources:
             base_parameters: {catalogo: "${var.catalogo}"}
           max_retries: 1
           min_retry_interval_millis: 60000
-          timeout_seconds: 600
+          retry_on_timeout: true   # serverless a veces deja una consulta colgada
+          timeout_seconds: 300
 
         - task_key: anomalias
           depends_on: [{task_key: diagnostico_pareto}]
@@ -153,7 +164,8 @@ resources:
             base_parameters: {catalogo: "${var.catalogo}"}
           max_retries: 1
           min_retry_interval_millis: 60000
-          timeout_seconds: 600
+          retry_on_timeout: true   # serverless a veces deja una consulta colgada
+          timeout_seconds: 300
 
         - task_key: pronostico
           depends_on: [{task_key: anomalias}]
@@ -163,7 +175,8 @@ resources:
           environment_key: pronostico_env
           max_retries: 1
           min_retry_interval_millis: 60000
-          timeout_seconds: 1200
+          retry_on_timeout: true   # serverless a veces deja una consulta colgada
+          timeout_seconds: 480
 
         - task_key: control_analitica
           depends_on: [{task_key: pronostico}]
@@ -172,7 +185,8 @@ resources:
             base_parameters: {catalogo: "${var.catalogo}"}
           max_retries: 1
           min_retry_interval_millis: 60000
-          timeout_seconds: 600
+          retry_on_timeout: true   # serverless a veces deja una consulta colgada
+          timeout_seconds: 300
 
         - task_key: gobierno_semantica_analitica
           depends_on: [{task_key: control_analitica}]
@@ -181,7 +195,8 @@ resources:
             base_parameters: {catalogo: "${var.catalogo}"}
           max_retries: 1
           min_retry_interval_millis: 60000
-          timeout_seconds: 1200
+          retry_on_timeout: true   # serverless a veces deja una consulta colgada
+          timeout_seconds: 300
 
         # ---- Observabilidad y tableros ----
         - task_key: operacion
