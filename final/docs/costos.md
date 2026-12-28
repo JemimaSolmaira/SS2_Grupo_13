@@ -16,9 +16,44 @@ Fuente: API de Jobs (`/api/2.1/jobs/runs/list`, Job 747651829197122), corridas e
 
 Con el simulador activo, cada corrida dura unos 2 minutos y 45 segundos. El 20/12 las corridas solo validaban, por eso duran 15 s.
 
+### Historial del Job de la plataforma (proyecto final, schedule propio cada 30 minutos)
+
+Fuente: `system.lakeflow_by_principal.job_run_timeline` y `gold.operacion_tareas` (Job 852597573640487), 27/12/2026.
+
+| Corrida (hora de Guatemala) | Disparo | Duración |
+|---|---|---:|
+| 18:30 | programada | 17.5 min (primera corrida: procesó los lotes acumulados) |
+| 19:00 | programada | 4.2 min |
+| 19:30 | programada | 3.8 min |
+| 20:00 | programada | 3.9 min |
+| 20:30 | programada | 9.0 min (justo después de 2 corridas manuales de prueba) |
+
+En régimen, una corrida programada dura **unos 4 minutos**, menos que los 8 que supone la estimación de la sección 3. Por tarea, la media de las corridas exitosas es:
+
+| Tarea | Minutos (media) |
+|---|---:|
+| bronze | 2.58 |
+| gobierno_gold | 1.16 |
+| operacion | 1.04 |
+| silver_historia_calidad | 0.97 |
+| silver_actual | 0.86 |
+| contrato_semantica_analitica | 0.76 |
+| refrescar_tablero_operacion / comercio | 0.57 / 0.52 |
+| gold | 0.46 |
+| control_gold | 0.24 |
+| marts_fase1 | 0.14 |
+
+La consulta para reproducirlo:
+
+```sql
+SELECT task_key, count(*) AS corridas, round(avg(duracion_min), 2) AS min_medio
+FROM ss2_grupo13.gold.operacion_tareas
+WHERE resultado = 'SUCCEEDED' GROUP BY 1 ORDER BY min_medio DESC;
+```
+
 ### Consumo en DBU (tabla de sistema)
 
-El tablero de operación (página 2, gráfico 5) y esta consulta leen el consumo real. Necesitan `SELECT` sobre `system.billing`, que otorga la administradora del metastore:
+El tablero de operación (página 2, gráfico 5) y esta consulta leen el consumo real. Necesitan `SELECT` sobre `system.billing`, que solo concede el dueño del catálogo `system` (al 27/12 el permiso no está concedido, por eso el consumo se mide con la duración de las corridas):
 
 ```sql
 SELECT usage_date, billing_origin_product, sku_name, round(sum(usage_quantity), 3) AS dbu

@@ -8,8 +8,8 @@
         "       CASE WHEN sin_meta THEN 'Sin meta'\n",
         "            WHEN cumplimiento_pct >= 100 THEN 'Cumplida'\n",
         "            ELSE 'Pendiente' END AS estado\n",
-        "FROM ss2_grupo13.gold.avance_meta_sac\n",
-        "WHERE mes = (SELECT max(mes) FROM ss2_grupo13.gold.comercio_mensual)\n",
+        "FROM gold.avance_meta_sac\n",
+        "WHERE mes = (SELECT max(mes) FROM gold.comercio_mensual)\n",
         "ORDER BY capitulo\n"
       ]
     },
@@ -19,8 +19,8 @@
       "queryLines": [
         "SELECT round(100 * sum(real_fob_usd) / nullif(sum(meta_fob_usd), 0), 2) AS cumplimiento_pct,\n",
         "       count_if(cumplimiento_pct < 100) AS capitulos_pendientes\n",
-        "FROM ss2_grupo13.gold.avance_meta_sac\n",
-        "WHERE NOT sin_meta AND mes = (SELECT max(mes) FROM ss2_grupo13.gold.comercio_mensual)\n"
+        "FROM gold.avance_meta_sac\n",
+        "WHERE NOT sin_meta AND mes = (SELECT max(mes) FROM gold.comercio_mensual)\n"
       ]
     },
     {
@@ -28,13 +28,13 @@
       "displayName": "Comercio mensual (formato largo)",
       "queryLines": [
         "SELECT mes, 'Exportaciones' AS serie, coalesce(exportaciones_usd, 0) AS usd, coalesce(exportaciones_gtq, 0) AS gtq\n",
-        "FROM ss2_grupo13.gold.comercio_mensual\n",
+        "FROM gold.comercio_mensual\n",
         "UNION ALL\n",
         "SELECT mes, 'Importaciones', coalesce(importaciones_usd, 0), coalesce(importaciones_gtq, 0)\n",
-        "FROM ss2_grupo13.gold.comercio_mensual\n",
+        "FROM gold.comercio_mensual\n",
         "UNION ALL\n",
         "SELECT mes, 'Balanza', balanza_usd, balanza_gtq\n",
-        "FROM ss2_grupo13.gold.comercio_mensual\n"
+        "FROM gold.comercio_mensual\n"
       ]
     },
     {
@@ -43,8 +43,8 @@
       "queryLines": [
         "SELECT capitulo, real_fob_usd, puesto\n",
         "FROM (SELECT capitulo, real_fob_usd, DENSE_RANK() OVER (ORDER BY real_fob_usd DESC) AS puesto\n",
-        "      FROM ss2_grupo13.gold.avance_meta_sac\n",
-        "      WHERE real_fob_usd > 0 AND mes = (SELECT max(mes) FROM ss2_grupo13.gold.comercio_mensual))\n",
+        "      FROM gold.avance_meta_sac\n",
+        "      WHERE real_fob_usd > 0 AND mes = (SELECT max(mes) FROM gold.comercio_mensual))\n",
         "WHERE puesto <= 10\n"
       ]
     },
@@ -53,7 +53,7 @@
       "displayName": "Exportaciones por tamaño vigente",
       "queryLines": [
         "SELECT mes, tamano_empresa, origen_tamano, exportaciones_usd\n",
-        "FROM ss2_grupo13.gold.exportaciones_tamano\n"
+        "FROM gold.exportaciones_tamano\n"
       ]
     },
     {
@@ -62,7 +62,7 @@
       "queryLines": [
         "SELECT date_format(fecha_evento, 'yyyy-MM-dd') AS fecha_evento, dua_anuladas, rectificaciones,\n",
         "       fob_rectificado_neto_usd, fob_rectificado_abs_usd\n",
-        "FROM ss2_grupo13.gold.cambios_dua\n",
+        "FROM gold.cambios_dua\n",
         "ORDER BY fecha_evento\n"
       ]
     },
@@ -74,7 +74,7 @@
         "       date_format(from_utc_timestamp(ts_ultimo_evento, 'America/Guatemala'), 'yyyy-MM-dd HH:mm:ss') AS ultimo_cambio_gt,\n",
         "       round((unix_timestamp(current_timestamp()) - unix_timestamp(ts_ultimo_evento)) / 60, 1) AS minutos_sin_cambios,\n",
         "       lote, eventos_cdc\n",
-        "FROM ss2_grupo13.gold.frescura\n",
+        "FROM gold.frescura\n",
         "ORDER BY ts_ultimo_evento DESC\n",
         "LIMIT 1\n"
       ]
@@ -84,7 +84,7 @@
       "displayName": "Contexto anual con Banco Mundial",
       "queryLines": [
         "SELECT CAST(anio AS STRING) AS anio, exportaciones_fob_usd, bm_exportaciones_pct_pib\n",
-        "FROM ss2_grupo13.gold.comercio_contexto_anual\n"
+        "FROM gold.comercio_contexto_anual\n"
       ]
     }
   ],
