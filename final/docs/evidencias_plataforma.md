@@ -135,7 +135,7 @@ La rúbrica pide evidencia de ejecuciones exitosas en **tres días distintos**. 
 
 | Fecha | Hora | Run ID | Disparador | Estado | Duración | Evidencia |
 |---|---|---:|---|---|---:|---|
-| 27/12/2026 | <!-- completar --> | <!-- completar --> | By scheduler / manual (indicar) | Succeeded | <!-- --> | <!-- captura/enlace --> |
+| 27/12/2026 | 6:30 p. m. | 410832176832306 | By scheduler | Succeeded | 17 min 30 s | Job › Runs (primera de 10 programadas exitosas del día) |
 | 28/12/2026 | 3:00 p. m. | 952390917344001 | By scheduler | Succeeded | 20 min 41 s | ![PENDIENTE captura run 28/12](./img/job_run_2026-12-28_1500.png) |
 | 29/12/2026 | <!-- completar --> | <!-- completar --> | By scheduler | PENDIENTE | <!-- --> | <!-- captura cuando ocurra --> |
 
@@ -147,4 +147,7 @@ Notas:
 ## 9. Limitaciones conocidas
 
 - **Tres días de corridas programadas:** el Job en la nube se desplegó el 27/12, así que el historial programado empieza ese día. Antes, la Fase 2 corría con un Job disparado por Airflow (`ss2_fase2_procesamiento_cdc`), con corridas exitosas del 20 al 22/12 y el 27/12 (ver `docs/costos.md`). Falta confirmar/capturar la corrida programada exitosa del tercer día (29/12/2026 o la fecha que corresponda).
+- **Totales por día** (Jobs API, `runs/list`): el 27/12 hubo 10 corridas programadas exitosas y 1 fallida; el 28/12, 24 programadas exitosas y 4 fallidas.
+- **Corridas fallidas del 28/12 (10:30, 11:00, 11:30 y 12:30):** una tarea de analítica esperaba cómputo serverless sin ejecutar nada hasta vencer su límite. Se corrigió con `retry_on_timeout`, límites de 3 minutos y 3 reintentos (PR #25 y #26). Desde las 13:00 todas las corridas terminan bien, algunas después de 1 reintento.
+- **Cuota diaria de Free Edition:** el 28/12, después de la corrida de las 15:00, el Job dejó de lanzar corridas y el SQL warehouse rechazó consultas. Es el límite diario de cómputo de Free Edition: el cómputo se apaga hasta el día siguiente sin borrar datos. Con 21 tareas, una corrida usa unos 20 minutos de cómputo serverless cada 30 minutos.
 - **Tablas de sistema:** `system.billing` y `system.lakeflow` requieren permisos que solo concede el dueño del catálogo `system`. La duración de las tareas se lee de `system.lakeflow_by_principal`. El consumo en DBU queda pendiente de ese permiso.
