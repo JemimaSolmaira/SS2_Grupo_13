@@ -42,6 +42,10 @@ COMMENT ON TABLE ss2_grupo13.gold.exportaciones_tamano IS 'Exportaciones por mes
 COMMENT ON TABLE ss2_grupo13.gold.comercio_contexto_anual IS 'Comercio sintético anual con indicadores del Banco Mundial (variante dlt).';
 COMMENT ON VIEW  ss2_grupo13.gold.v_lineas IS 'Vista base: una fila por línea de DUA activa y válida, con capítulo, tasa y FOB en GTQ. Fuente de la metric view principal.';
 
+-- Bitácoras del DAG de Airflow (Fase 2): las escribe el Job ss2_fase2_bitacora_gold.
+COMMENT ON TABLE ss2_grupo13.gold.bitacora_ingesta IS 'Bitácora de ingesta del DAG de CDC: una fila por lote y tópico depositado en el volumen, con conteos por operación, duración y estado.';
+COMMENT ON TABLE ss2_grupo13.gold.bitacora_cdc IS 'Bitácora de CDC por lote y tópico: eventos por operación (insert, update, delete, snapshot, tombstone), latencia y resultado del Job.';
+
 -- ===== Etiquetas =====
 ALTER SCHEMA ss2_grupo13.gold SET TAGS ('dominio' = 'comercio_exterior', 'capa' = 'gold');
 ALTER TABLE ss2_grupo13.gold.comercio_diario         SET TAGS ('dominio' = 'comercio_exterior', 'pii' = 'no', 'nivel_agregacion' = 'dia');
@@ -56,6 +60,9 @@ ALTER TABLE ss2_grupo13.gold.fact_operacion_comercio SET TAGS ('dominio' = 'come
 ALTER TABLE ss2_grupo13.gold.dim_empresa             SET TAGS ('dominio' = 'comercio_exterior', 'pii' = 'si', 'nivel_agregacion' = 'empresa_version', 'scd' = 'tipo2');
 ALTER TABLE ss2_grupo13.gold.operacion_lotes         SET TAGS ('dominio' = 'operacion', 'pii' = 'no', 'nivel_agregacion' = 'lote');
 ALTER TABLE ss2_grupo13.gold.operacion_sla           SET TAGS ('dominio' = 'operacion', 'pii' = 'no', 'nivel_agregacion' = 'corrida');
+ALTER TABLE ss2_grupo13.gold.operacion_tareas        SET TAGS ('dominio' = 'operacion', 'pii' = 'no', 'nivel_agregacion' = 'corrida_tarea');
+ALTER TABLE ss2_grupo13.gold.bitacora_ingesta        SET TAGS ('dominio' = 'operacion', 'pii' = 'no', 'nivel_agregacion' = 'lote_topico');
+ALTER TABLE ss2_grupo13.gold.bitacora_cdc            SET TAGS ('dominio' = 'operacion', 'pii' = 'no', 'nivel_agregacion' = 'lote_topico');
 
 -- Datos de empresa: la razón social identifica a una persona jurídica.
 ALTER TABLE ss2_grupo13.silver.empresa SET TAGS ('dominio' = 'comercio_exterior', 'pii' = 'si');

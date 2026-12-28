@@ -9,7 +9,7 @@
     "       round(minutos_desde_ultimo_lote, 0) AS minutos_desde_ultimo_lote,\n",
     "       CASE WHEN cumple_sla THEN '✔ Cumple' ELSE '✖ Incumple' END AS estado,\n",
     "       date_format(from_utc_timestamp(medido_en, 'America/Guatemala'), 'dd/MM HH:mm') AS medido\n",
-    "FROM ss2_grupo13.gold.operacion_sla ORDER BY medido_en DESC LIMIT 1\n"
+    "FROM gold.operacion_sla ORDER BY medido_en DESC LIMIT 1\n"
    ]
   },
   {
@@ -18,7 +18,7 @@
    "queryLines": [
     "SELECT from_utc_timestamp(llegada_gold, 'America/Guatemala') AS llegada, serie, minutos\n",
     "FROM (SELECT llegada_gold, round(latencia_min, 1) AS latencia, CAST(45 AS DOUBLE) AS sla\n",
-    "      FROM ss2_grupo13.gold.operacion_lotes\n",
+    "      FROM gold.operacion_lotes\n",
     "      WHERE llegada_gold >= current_timestamp() - INTERVAL 7 DAYS AND latencia_min IS NOT NULL)\n",
     "UNPIVOT (minutos FOR serie IN (latencia AS `Latencia del lote (min)`, sla AS `SLA (min)`))\n"
    ]
@@ -29,7 +29,7 @@
    "queryLines": [
     "SELECT from_utc_timestamp(llegada_gold, 'America/Guatemala') AS llegada, lote, filas_bronze,\n",
     "       eventos_validos, eventos_rechazados, round(100 * tasa_rechazo, 2) AS rechazo_pct\n",
-    "FROM ss2_grupo13.gold.operacion_lotes\n",
+    "FROM gold.operacion_lotes\n",
     "WHERE llegada_gold >= current_timestamp() - INTERVAL 7 DAYS\n",
     "ORDER BY llegada_gold DESC\n"
    ]
@@ -42,7 +42,7 @@
     "       round(avg(duracion_min), 2) AS duracion_promedio_min,\n",
     "       round(max(duracion_min), 2) AS duracion_maxima_min,\n",
     "       count_if(resultado <> 'SUCCEEDED') AS corridas_no_exitosas\n",
-    "FROM ss2_grupo13.gold.operacion_tareas\n",
+    "FROM gold.operacion_tareas\n",
     "GROUP BY task_key ORDER BY duracion_promedio_min DESC\n"
    ]
   },
@@ -53,7 +53,7 @@
     "SELECT from_utc_timestamp(min(inicio), 'America/Guatemala') AS inicio,\n",
     "       round((unix_timestamp(max(fin)) - unix_timestamp(min(inicio))) / 60, 2) AS duracion_min,\n",
     "       CASE WHEN count_if(resultado <> 'SUCCEEDED') = 0 THEN 'Exitosa' ELSE 'Con fallas' END AS resultado\n",
-    "FROM ss2_grupo13.gold.operacion_tareas GROUP BY job_run_id\n"
+    "FROM gold.operacion_tareas GROUP BY job_run_id\n"
    ]
   },
   {

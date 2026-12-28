@@ -28,7 +28,10 @@ Requisitos: [Databricks CLI](https://docs.databricks.com/aws/en/dev-tools/cli/in
    ```bash
    databricks auth login --host https://<workspace>.cloud.databricks.com --profile ss2-dev    # o ss2-prod
    ```
+   Si el perfil tiene otro nombre, se pasa con `--profile <perfil>` en cada comando del bundle.
 2. **Catálogo, esquemas y volúmenes.** El destino necesita el catálogo (`ss2_grupo13` o `ss2_grupo13_dev`) con bronze, silver y gold, y los volúmenes `bronze.cdc_raw` y `bronze.api_raw`. Los esquemas `semantica` y `analitica` se crean una vez con `plataforma/00_esquemas.sql`. El volumen `bronze.marts_fase1` lo crea el bundle.
+   
+   En el grupo, `dev` usa el catálogo `ss2_grupo13_dev` del mismo workspace, con una copia de los archivos de `cdc_raw` y `api_raw` de prod. Así se prueba un cambio con datos reales sin tocar prod.
 3. **Validar y desplegar:**
    ```bash
    cd final/nube
@@ -38,7 +41,7 @@ Requisitos: [Databricks CLI](https://docs.databricks.com/aws/en/dev-tools/cli/in
    databricks bundle deploy -t prod         # workspace del grupo: schedule activo cada 30 min
    ```
 4. **Gobierno inicial**, una sola vez y como administrador:
-   - `gobierno/00_grupos.sh <correos>`;
+   - `gobierno/00_grupos.sh <correos>`. Los grupos deben ser **de cuenta**: Unity Catalog no acepta grupos locales del workspace en un `GRANT`;
    - en el SQL Editor, `gobierno/02_permisos.sql` y `gobierno/03_proteccion_datos.sql`.
    
    El Job reaplica en cada corrida los comentarios, las etiquetas y la certificación (`01_comentarios_etiquetas_gold.sql`).
@@ -83,3 +86,4 @@ El tablero de AI/BI **«SS2 G13 - Operación de la plataforma»** muestra frescu
 - [ADR-0003](docs/adr/0003-plataforma-en-la-nube.md): por qué Databricks, consolidación de marts, metric views frente a Power BI, DirectQuery frente a importación y alternativas descartadas.
 - [Costos](docs/costos.md): consumo observado, dos optimizaciones medidas y estimación mensual.
 - [Contratos de tareas](docs/contratos_tareas.md): entradas que entrega el integrante 1 y salidas que agrega el integrante 2.
+- [Evidencias de la plataforma](docs/evidencias_plataforma.md): despliegue en dev y prod, corridas del Job, `SHOW GRANTS`, máscara y filtro de filas, certificación, linaje y SLA, con las consultas para reproducirlas.

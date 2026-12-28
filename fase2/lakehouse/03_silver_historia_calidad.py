@@ -97,7 +97,8 @@ raw = (spark.read.option("recursiveFileLookup", "true").option("pathGlobFilter",
     .dropDuplicates(["lote", "indicador", "anio", "pais_iso3"])
     .createOrReplaceTempView("bm_nuevo"))
 
-# Bronze: solo inserta lo que no existe (idempotente)
+# Bronze: solo inserta lo que no existe (idempotente). En un catálogo nuevo la tabla se crea vacía con el esquema del lote.
+spark.sql(f"CREATE TABLE IF NOT EXISTS {T_BMB} USING DELTA AS SELECT * FROM bm_nuevo WHERE 1=0")
 spark.sql(f"""MERGE INTO {T_BMB} t USING bm_nuevo s
   ON t.lote=s.lote AND t.indicador=s.indicador AND t.anio=s.anio AND t.pais_iso3=s.pais_iso3
   WHEN NOT MATCHED THEN INSERT *""")
