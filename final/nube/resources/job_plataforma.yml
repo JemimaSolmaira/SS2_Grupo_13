@@ -4,7 +4,7 @@ resources:
       name: ss2_final_plataforma
       description: >-
         Lakeflow Job del proyecto final: bronze → silver → gold (Fase 2) → marts de la Fase 1 → gobierno de gold →
-        contrato de semántica y analítica (integrante 2) → observabilidad → tableros. Corre en la nube con su propio
+        semántica y analítica validadas (integrante 2) → observabilidad → tableros. Corre en la nube con su propio
         schedule; Airflow solo deposita los lotes de CDC en el volumen.
       max_concurrent_runs: 1
       timeout_seconds: 5400
@@ -17,6 +17,13 @@ resources:
       tags:
         proyecto: ss2_grupo13
         dominio: comercio_exterior
+
+      environments:
+        - environment_key: pronostico_env
+          spec:
+            environment_version: '5'
+            dependencies:
+              - statsmodels==0.14.6
 
       tasks:
         # ---- Lakehouse de la Fase 2 (silver y gold) ----
@@ -84,21 +91,101 @@ resources:
           max_retries: 1
           timeout_seconds: 600
 
-        # ---- Contrato con el integrante 2 ----
-        # Punto de relevo: el integrante 2 reemplaza esta tarea por metric_views → validar_metric_views → analítica
-        # → gobierno_semantica_analitica, con las salidas que fija ../docs/contratos_tareas.md. La tarea no crea datos:
-        # solo informa qué salidas del contrato existen todavía y cuáles faltan.
-        - task_key: contrato_semantica_analitica
+        # ---- Semántica y analítica: integrante 2 ----
+        - task_key: metric_views
           depends_on: [{task_key: gobierno_gold}]
           notebook_task:
-            notebook_path: ../../plataforma/04_contrato_semantica_analitica.py
+            notebook_path: ../../semantica/01_metric_views.py
             base_parameters: {catalogo: "${var.catalogo}"}
-          max_retries: 0
-          timeout_seconds: 300
+          max_retries: 1
+          min_retry_interval_millis: 60000
+          timeout_seconds: 900
+
+        - task_key: validar_metric_views
+          depends_on: [{task_key: metric_views}]
+          notebook_task:
+            notebook_path: ../../semantica/02_validar_metric_views.py
+            base_parameters: {catalogo: "${var.catalogo}"}
+          max_retries: 1
+          min_retry_interval_millis: 60000
+          timeout_seconds: 600
+
+        - task_key: materializar_bi
+          depends_on: [{task_key: validar_metric_views}]
+          notebook_task:
+            notebook_path: ../../semantica/03_materializar_bi.py
+            base_parameters: {catalogo: "${var.catalogo}"}
+          max_retries: 1
+          min_retry_interval_millis: 60000
+          timeout_seconds: 900
+
+        - task_key: analitica_descriptiva
+          depends_on: [{task_key: materializar_bi}]
+          notebook_task:
+            notebook_path: ../../analitica/01_descriptiva.py
+            base_parameters: {catalogo: "${var.catalogo}"}
+          max_retries: 1
+          min_retry_interval_millis: 60000
+          timeout_seconds: 900
+
+        - task_key: diagnostico_variacion
+          depends_on: [{task_key: analitica_descriptiva}]
+          notebook_task:
+            notebook_path: ../../analitica/02_diagnostico_variacion.py
+            base_parameters: {catalogo: "${var.catalogo}"}
+          max_retries: 1
+          min_retry_interval_millis: 60000
+          timeout_seconds: 600
+
+        - task_key: diagnostico_pareto
+          depends_on: [{task_key: diagnostico_variacion}]
+          notebook_task:
+            notebook_path: ../../analitica/03_diagnostico_pareto.py
+            base_parameters: {catalogo: "${var.catalogo}"}
+          max_retries: 1
+          min_retry_interval_millis: 60000
+          timeout_seconds: 600
+
+        - task_key: anomalias
+          depends_on: [{task_key: diagnostico_pareto}]
+          notebook_task:
+            notebook_path: ../../analitica/04_anomalias.py
+            base_parameters: {catalogo: "${var.catalogo}"}
+          max_retries: 1
+          min_retry_interval_millis: 60000
+          timeout_seconds: 600
+
+        - task_key: pronostico
+          depends_on: [{task_key: anomalias}]
+          notebook_task:
+            notebook_path: ../../analitica/05_pronostico.py
+            base_parameters: {catalogo: "${var.catalogo}"}
+          environment_key: pronostico_env
+          max_retries: 1
+          min_retry_interval_millis: 60000
+          timeout_seconds: 1200
+
+        - task_key: control_analitica
+          depends_on: [{task_key: pronostico}]
+          notebook_task:
+            notebook_path: ../../analitica/06_validar_analitica.py
+            base_parameters: {catalogo: "${var.catalogo}"}
+          max_retries: 1
+          min_retry_interval_millis: 60000
+          timeout_seconds: 600
+
+        - task_key: gobierno_semantica_analitica
+          depends_on: [{task_key: control_analitica}]
+          notebook_task:
+            notebook_path: ../../gobierno/04_semantica_analitica.py
+            base_parameters: {catalogo: "${var.catalogo}"}
+          max_retries: 1
+          min_retry_interval_millis: 60000
+          timeout_seconds: 1200
 
         # ---- Observabilidad y tableros ----
         - task_key: operacion
-          depends_on: [{task_key: contrato_semantica_analitica}]
+          depends_on: [{task_key: gobierno_semantica_analitica}]
           notebook_task:
             notebook_path: ../../plataforma/02_operacion.py
             base_parameters:

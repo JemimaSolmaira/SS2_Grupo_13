@@ -65,6 +65,24 @@
     "WHERE usage_date >= current_date() - INTERVAL 30 DAYS\n",
     "GROUP BY ALL\n"
    ]
+  },
+  {
+   "name": "serie_control",
+   "displayName": "FOB diario y bandas",
+   "queryLines": [
+    "SELECT fecha, medida, valor_usd\n",
+    "FROM (SELECT fecha, observado, esperado, limite_inferior, limite_superior FROM analitica.serie_diaria_control\n",
+    "      WHERE fecha >= date_sub(current_date(), 90))\n",
+    "UNPIVOT (valor_usd FOR medida IN (observado AS `FOB observado`, esperado AS `FOB esperado`, limite_inferior AS `Límite inferior`, limite_superior AS `Límite superior`))\n"
+   ]
+  },
+  {
+   "name": "anomalias_recientes",
+   "displayName": "Anomalías FOB recientes",
+   "queryLines": [
+    "SELECT fecha, serie, round(observado,2) AS observado, round(esperado,2) AS esperado, round(z_score,2) AS z_score, severidad\n",
+    "FROM analitica.anomalias WHERE fecha >= date_sub(current_date(),90) ORDER BY fecha DESC\n"
+   ]
   }
  ],
  "pages": [
@@ -654,18 +672,148 @@
     },
     {
      "widget": {
-      "name": "espacio_anomalias",
-      "multilineTextboxSpec": {
-       "lines": [
-        "### Espacio reservado para anomalías\nLo completa el integrante 2 con `analitica.serie_diaria_control` y `analitica.anomalias` (contrato en `final/docs/contratos_tareas.md`)."
-       ]
+      "name": "l_bandas_fob",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "serie_control",
+         "fields": [
+          {
+           "name": "fecha",
+           "expression": "`fecha`"
+          },
+          {
+           "name": "valor_usd",
+           "expression": "`valor_usd`"
+          },
+          {
+           "name": "medida",
+           "expression": "`medida`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "line",
+       "encodings": {
+        "x": {
+         "fieldName": "fecha",
+         "scale": {
+          "type": "temporal"
+         }
+        },
+        "y": {
+         "fieldName": "valor_usd",
+         "scale": {
+          "type": "quantitative"
+         }
+        },
+        "color": {
+         "fieldName": "medida",
+         "scale": {
+          "type": "categorical"
+         }
+        }
+       },
+       "frame": {
+        "title": "FOB diario (USD) observado, esperado y banda de control – últimos 90 días",
+        "showTitle": true,
+        "description": "",
+        "showDescription": false
+       }
       }
      },
      "position": {
       "x": 0,
       "y": 15,
       "width": 6,
-      "height": 2
+      "height": 7
+     }
+    },
+    {
+     "widget": {
+      "name": "t_anomalias",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "anomalias_recientes",
+         "fields": [
+          {
+           "name": "fecha",
+           "expression": "`fecha`"
+          },
+          {
+           "name": "serie",
+           "expression": "`serie`"
+          },
+          {
+           "name": "observado",
+           "expression": "`observado`"
+          },
+          {
+           "name": "esperado",
+           "expression": "`esperado`"
+          },
+          {
+           "name": "z_score",
+           "expression": "`z_score`"
+          },
+          {
+           "name": "severidad",
+           "expression": "`severidad`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "fecha",
+          "displayName": "Fecha"
+         },
+         {
+          "fieldName": "serie",
+          "displayName": "Serie"
+         },
+         {
+          "fieldName": "observado",
+          "displayName": "Observado USD"
+         },
+         {
+          "fieldName": "esperado",
+          "displayName": "Esperado USD"
+         },
+         {
+          "fieldName": "z_score",
+          "displayName": "Z-score"
+         },
+         {
+          "fieldName": "severidad",
+          "displayName": "Severidad"
+         }
+        ]
+       },
+       "frame": {
+        "title": "Detalle de anomalías (últimos 90 días)",
+        "showTitle": true
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 22,
+      "width": 6,
+      "height": 7
      }
     }
    ]

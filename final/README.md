@@ -13,7 +13,7 @@ Grupo 13 · Dominio **comercio exterior** · Databricks Free Edition (catálogo 
 | `gobierno/` | Grupos, comentarios, etiquetas, certificación, `GRANT`, máscara de columna y vista regional |
 | `docs/` | Arquitectura, ADR-0003, costos y contratos de tareas |
 
-Las carpetas `semantica/` y `analitica/` las agrega el integrante 2 según [docs/contratos_tareas.md](docs/contratos_tareas.md).
+Las carpetas `semantica/` y `analitica/` implementan las salidas del integrante 2 conforme a [docs/contratos_tareas.md](docs/contratos_tareas.md).
 
 En otras carpetas del repositorio:
 
@@ -38,7 +38,8 @@ Requisitos: [Databricks CLI](https://docs.databricks.com/aws/en/dev-tools/cli/in
    databricks bundle validate -t dev
    databricks bundle deploy -t dev          # en dev el schedule queda en pausa y los nombres llevan [dev <usuario>]
    databricks bundle run plataforma_final -t dev
-   databricks bundle deploy -t prod         # workspace del grupo: schedule activo cada 30 min
+   # Solo el propietario del despliegue prod existente, después de aprobar el PR:
+   databricks bundle deploy -t prod         # schedule activo cada 30 min
    ```
 4. **Gobierno inicial**, una sola vez y como administrador:
    - `gobierno/00_grupos.sh <correos>`. Los grupos deben ser **de cuenta**: Unity Catalog no acepta grupos locales del workspace en un `GRANT`;
@@ -52,11 +53,12 @@ Requisitos: [Databricks CLI](https://docs.databricks.com/aws/en/dev-tools/cli/in
 
 ```text
 bronze → silver_actual → silver_historia_calidad → gold → control_gold → marts_fase1 → gobierno_gold
-  → contrato_semantica_analitica → operacion → [refrescar tablero de operación | refrescar tablero de comercio]
+  → metric_views → validar_metric_views → materializar_bi → analitica_descriptiva
+  → diagnostico_variacion → diagnostico_pareto → anomalias → pronostico → control_analitica
+  → gobierno_semantica_analitica → operacion → [refrescar tablero de operación | refrescar tablero de comercio]
 ```
 
-`contrato_semantica_analitica` es el punto de relevo: falla si faltan las entradas que entrega el integrante 1 y solo informa
-qué salidas del integrante 2 existen todavía. No crea ni simula datos. El integrante 2 la reemplaza por sus tareas reales.
+El contrato provisional se reemplaza por las tareas de cálculo, validación y gobierno. El pronóstico declara statsmodels 0.14.6 en su entorno serverless. El destino dev queda pausado; el propietario del despliegue existente promueve a prod después de verificar permisos y datos.
 
 - **Schedule:** `0 0/30 * * * ?`, zona America/Guatemala.
 - **Reintentos:** 1 o 2 por tarea, con espera de 1 minuto.
@@ -77,9 +79,9 @@ qué salidas del integrante 2 existen todavía. No crea ni simula datos. El inte
 Alertas SQL definidas en el bundle:
 
 - **SLA incumplido:** se evalúa cada 30 minutos.
-- **Anomalías de severidad alta:** la agrega el integrante 2 sobre `analitica.anomalias`.
+- **Anomalías de severidad alta:** evalúa las anomalías de los últimos siete días cada seis horas.
 
-El tablero de AI/BI **«SS2 G13 - Operación de la plataforma»** muestra frescura, calidad, duración y consumo, con un espacio reservado para anomalías. Se actualiza al final de cada corrida.
+El tablero de AI/BI **«SS2 G13 - Operación de la plataforma»** muestra frescura, calidad, duración y consumo, con la serie diaria, bandas de control y detalle de anomalías. Se actualiza al final de cada corrida.
 
 ## Documentos
 
@@ -87,3 +89,6 @@ El tablero de AI/BI **«SS2 G13 - Operación de la plataforma»** muestra frescu
 - [Costos](docs/costos.md): consumo observado, dos optimizaciones medidas y estimación mensual.
 - [Contratos de tareas](docs/contratos_tareas.md): entradas que entrega el integrante 1 y salidas que agrega el integrante 2.
 - [Evidencias de la plataforma](docs/evidencias_plataforma.md): despliegue en dev y prod, corridas del Job, `SHOW GRANTS`, máscara y filtro de filas, certificación, linaje y SLA, con las consultas para reproducirlas.
+
+- [Informe analítico](docs/informe_analitico.md): hallazgos, escenarios y recomendaciones.
+- [Entrega al integrante 3](docs/entrega_integrante3.md): fuentes certificables y consultas de consistencia de BI.

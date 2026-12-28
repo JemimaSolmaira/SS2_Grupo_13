@@ -24,7 +24,25 @@ resources:
         timezone_id: America/Guatemala
         pause_status: ${var.pausa}
 
-    # alerta_anomalias: la agrega el integrante 2 sobre analitica.anomalias (ver ../docs/contratos_tareas.md).
+    alerta_anomalias:
+      display_name: "SS2 G13 - Anomalías FOB de severidad alta"
+      warehouse_id: ${var.warehouse_id}
+      query_text: |
+        SELECT COUNT(*) AS anomalias_altas
+        FROM ${var.catalogo}.analitica.anomalias
+        WHERE severidad = 'ALTA' AND fecha >= date_sub(current_date(), 7)
+      evaluation:
+        source: {name: anomalias_altas, aggregation: MAX}
+        comparison_operator: GREATER_THAN
+        threshold: {value: {double_value: 0}}
+        notification:
+          notify_on_ok: true
+          subscriptions:
+            - user_email: ${var.correo_alertas}
+      schedule:
+        quartz_cron_schedule: "0 10 0/6 * * ?"
+        timezone_id: America/Guatemala
+        pause_status: ${var.pausa}
 
   volumes:
     marts_fase1:
