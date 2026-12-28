@@ -1,6 +1,10 @@
 # Práctica 2 — Analítica en Power BI: KPIs, DAX y Balanced Scorecard
 
-Seminario de Sistemas 2 · Sección P · Kevin José de la Cruz Girón · 202010844
+Seminario de Sistemas 2 · Sección P 
+
+- 201801521	- Jemima Solmaira - Chavajay
+- 202010844	- Kevin José de la Cruz Girón
+- 202202525	- Jose Andres de Paz Benito
 
 Tablero ejecutivo sobre el data mart de ventas de **Distribuidora Quetzal**, publicado en Databricks Free Edition (Unity Catalog) y consumido desde Power BI Desktop en modo importación.
 
@@ -106,3 +110,42 @@ La clave 0, *Consumidor final*, tiene una sola versión, con segmento *Sin ident
 - **Columnas ocultas:** las llaves (`*_sk`), `ticket_origen_id`, `linea` y las columnas numéricas de los hechos, que solo se consumen con medidas.
 - **Formatos:** moneda `Q #,0.00` y porcentajes con un decimal.
 - **Medidas:** todas están en la tabla `_Medidas`, organizada en carpetas.
+
+---
+
+## 4. Medidas y semáforos
+
+Las medidas son explícitas y están en `_Medidas`; sus fórmulas y tres explicaciones de contexto de filtro están en [`docs/medidas.md`](docs/medidas.md).
+
+Los estados se calculan con la meta, el umbral y el sentido de `metas_bsc`. En las tarjetas se muestran con símbolo y color (✅ Cumple, ⚠️ Alerta, ❌ Incumple), para que se lean sin depender del color.
+
+## 5. Tablero
+
+### Resumen ejecutivo
+Ventas YTD, variación contra el año anterior, margen %, cumplimiento del presupuesto y tendencia mensual.
+
+![Resumen ejecutivo](docs/capturas/01_resumen.png)
+
+### Balanced Scorecard
+Las cuatro perspectivas, los 10 indicadores y su tendencia por trimestre.
+
+![Balanced Scorecard](docs/capturas/02_scorecard.png)
+
+### Tiendas y categorías
+Drill-down por región, departamento y tienda, ranking de cumplimiento y margen por categoría.
+
+![Tiendas y categorías](docs/capturas/03_tiendas_categorias.png)
+
+### Detalle de tienda
+Se llega con clic derecho sobre una tienda › **Drill through** › **Detalle de tienda**.
+
+![Detalle de tienda](docs/capturas/04_detalle_tienda.png)
+
+### Cierre del año
+Ventas reales de 2026, proyección de diciembre y comparación con el presupuesto anual y con 2025.
+
+![Cierre del año](docs/capturas/05_cierre.png)
+
+## 6. Hallazgos
+
+Los tres hallazgos, con cifra, página y recomendación, están en [`docs/hallazgos.md`](docs/hallazgos.md).

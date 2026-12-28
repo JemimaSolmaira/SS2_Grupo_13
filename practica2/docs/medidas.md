@@ -1402,3 +1402,78 @@ SWITCH (
     "#,0.00"
 )
 ```
+## Iconos y colores de las tarjetas
+
+Usan las medidas de semáforo, que leen meta, umbral y sentido de `metas_bsc`.
+
+### Icono cumplimiento
+```dax
+Icono cumplimiento =
+SWITCH (
+    [Semáforo cumplimiento presupuesto],
+    "Verde", "✅ Cumple",
+    "Amarillo", "⚠️ Alerta",
+    "Rojo", "❌ Incumple",
+    "➖ Sin datos"
+)
+```
+
+### Icono variación
+```dax
+Icono variación =
+SWITCH (
+    [Semáforo variación de ventas],
+    "Verde", "✅ Cumple",
+    "Amarillo", "⚠️ Alerta",
+    "Rojo", "❌ Incumple",
+    "➖ Sin datos"
+)
+```
+
+### Icono margen
+```dax
+Icono margen =
+SWITCH (
+    [Semáforo margen bruto],
+    "Verde", "✅ Cumple",
+    "Amarillo", "⚠️ Alerta",
+    "Rojo", "❌ Incumple",
+    "➖ Sin datos"
+)
+```
+
+### Color cumplimiento
+```dax
+Color cumplimiento =
+SWITCH (
+    [Semáforo cumplimiento presupuesto],
+    "Verde", "#16A34A",
+    "Amarillo", "#CA8A04",
+    "Rojo", "#DC2626",
+    "#6B7280"
+)
+```
+
+### Color variación
+```dax
+Color variación =
+SWITCH (
+    [Semáforo variación de ventas],
+    "Verde", "#16A34A",
+    "Amarillo", "#CA8A04",
+    "Rojo", "#DC2626",
+    "#6B7280"
+)
+```
+
+### Color margen
+```dax
+Color margen =
+SWITCH (
+    [Semáforo margen bruto],
+    "Verde", "#16A34A",
+    "Amarillo", "#CA8A04",
+    "Rojo", "#DC2626",
+    "#6B7280"
+)
+```
