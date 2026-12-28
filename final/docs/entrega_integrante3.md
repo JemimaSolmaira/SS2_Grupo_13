@@ -73,4 +73,65 @@ FROM ss2_grupo13_dev.analitica.pronostico ORDER BY capitulo, mes;
 Usar los valores, límites y errores de las filas generadas, no valores escritos a mano. En el tablero, señalar claramente que se pronostican los cinco capítulos principales, no todo el comercio.
 
 ## Seguridad y entrega
-El rol analista puede consultar Gold, semántica y analítica según los GRANT del administrador. El rol ejecutivo tiene acceso a semántica, no automáticamente a analítica/Gold. Cualquier dashboard que publique cifras agregadas usando credenciales del propietario exige revisar quién tiene acceso al dashboard; no otorgar accesos generales a detalle de empresas. El propietario debe comprobar las etiquetas y certificación, linaje y SHOW GRANTS. El integrante 3 prepara sus preguntas, SQL de referencia y resultados esperados para evaluación de Genie sin usar cifras inventadas. 
+El rol analista puede consultar Gold, semántica y analítica según los GRANT del administrador. El rol ejecutivo tiene acceso a semántica, no automáticamente a analítica/Gold. Cualquier dashboard que publique cifras agregadas usando credenciales del propietario exige revisar quién tiene acceso al dashboard; no otorgar accesos generales a detalle de empresas. El propietario debe comprobar las etiquetas y certificación, linaje y SHOW GRANTS. El integrante 3 prepara sus preguntas, SQL de referencia y resultados esperados para evaluación de Genie sin usar cifras inventadas.
+
+## Demo / prueba integral (pasos)
+
+> Documentar aquí la prueba integral (puede usarse en lugar de `demo.md`).
+
+1. **Cambio controlado en base del kit** (indicar tabla/campo/valor y hora):
+   - Cambio: <!-- PENDIENTE -->
+   - Hora: <!-- PENDIENTE -->
+2. **CDC/Kafka**: confirmar captura del cambio (topic/offset/evento). Evidencia: <!-- captura/log -->
+3. **Airflow**: corrida del DAG que deposita lote. Run ID/hora: <!-- PENDIENTE -->
+4. **Volumen/lakehouse**: archivo/lote visible en bronze/raw. Ruta: <!-- PENDIENTE -->
+5. **Job Databricks**: `ss2_final_plataforma` ejecutado (programado o manual según caso). Run ID/hora: <!-- PENDIENTE -->
+6. **Gold/metric view**: consulta antes/después mostrando el cambio. SQL/captura: <!-- PENDIENTE -->
+7. **Tableros/Genie**: reflejo del cambio en Power BI/self-service/Genie. Captura: <!-- PENDIENTE -->
+
+| Etapa | Inicio | Fin | Duración | Evidencia |
+|---|---|---|---:|---|
+| Cambio en fuente | PENDIENTE | PENDIENTE | PENDIENTE | |
+| CDC/Kafka | PENDIENTE | PENDIENTE | PENDIENTE | |
+| Airflow/depósito | PENDIENTE | PENDIENTE | PENDIENTE | |
+| Job (bronze->gold/semántica) | PENDIENTE | PENDIENTE | PENDIENTE | |
+| Visible en tablero/chat | PENDIENTE | PENDIENTE | PENDIENTE | |
+| **Latencia total** | PENDIENTE | PENDIENTE | **PENDIENTE** | |
+
+## Genie Q20 — resolución
+
+- Pregunta: “¿En cuántos meses de 2026 el cumplimiento de la meta fue menor al 90%?”
+- **Respuesta esperada (prod, `ss2_grupo13`, 28/12/2026):** `meses_bajo_90 = 0`.
+- Desglose: enero–noviembre sin cumplimiento comparable (`NULL`, sin meta positiva); diciembre = 1,372.61% (> 90%). Los meses `NULL` no cuentan como `< 90`.
+- SQL de referencia (acotado a 2026):
+  ```sql
+  WITH m AS (
+    SELECT mes, MEASURE(cumplimiento_pct) AS cumplimiento_pct
+    FROM ss2_grupo13.semantica.mv_meta_exportaciones
+    WHERE mes >= DATE '2026-01-01' AND mes < DATE '2027-01-01'
+    GROUP BY mes
+  )
+  SELECT COUNT(*) AS meses_bajo_90 FROM m WHERE cumplimiento_pct < 90;
+  ```
+- Nota: un resultado anterior de 12 se obtuvo sin límite superior de año y no corresponde solo a 2026. Genie respondió 0 en Ronda 1: marcado como correcto.
+
+## Evidencias y cierre
+
+- Evidencia visual/enlaces: [evidencia_integrante3.md](evidencia_integrante3.md).
+- Evaluación Genie: [../evaluacion/evaluacion_genie.csv](../evaluacion/evaluacion_genie.csv).
+- Consistencia: [consistencia.md](consistencia.md).
+- Evidencias plataforma/Job: [evidencias_plataforma.md](evidencias_plataforma.md).
+
+### Checklist antes de entrega final
+
+- [ ] PBIX final en `final/tableros/FaseFinal.pbix` (versión entregable).
+- [ ] Power BI con todos los requisitos (BSC, forecast, what-if, DAX temporal, drill-through).
+- [ ] Self-service con 6 visualizaciones y filtros cruzados; evidencia de pregunta nueva.
+- [ ] Genie Ronda 2 registrada y exactitud calculada (`aciertos/20`) en ambas rondas.
+- [ ] Consistencia de 3 KPI completada en Gold, metric view, Power BI, Preset/Superset y Genie (mismo periodo/filtro).
+- [ ] Q20 verificada en prod y respuesta esperada fijada.
+- [ ] Tres días distintos de corridas programadas exitosas (`By scheduler`) documentadas.
+- [ ] Demo/prueba integral documentada con tiempos por etapa y latencia total.
+- [ ] Capturas/enlaces en `evidencia_integrante3.md` (sin tokens/contraseñas).
+- [ ] ADR/README actualizados; ZIP/tag final solo cuando la integración esté validada.
+
