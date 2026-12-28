@@ -5,7 +5,7 @@
 # MAGIC | Tabla | Grano | Contenido |
 # MAGIC |---|---|---|
 # MAGIC | `gold.operacion_lotes` | lote de CDC | Filas en bronze, eventos válidos y rechazados por las reglas de calidad, latencia y cumplimiento del SLA |
-# MAGIC | `gold.operacion_tareas` | corrida × tarea del Job | Inicio, fin, duración y resultado de cada tarea (tablas de sistema `system.lakeflow`) |
+# MAGIC | `gold.operacion_tareas` | corrida × tarea del Job | Inicio, fin, duración y resultado de cada tarea (tablas de sistema `system.lakeflow_by_principal`) |
 # MAGIC | `gold.operacion_sla` | corrida del Job | Foto del estado: frescura del último lote contra el SLA |
 # MAGIC
 # MAGIC **SLA de frescura: un cambio en la fuente está en gold en 45 minutos o menos.**
@@ -47,24 +47,29 @@ for col, txt in {"filas_bronze": "Eventos del lote guardados en bronze.",
     spark.sql(f"ALTER TABLE {C}.gold.operacion_lotes ALTER COLUMN {col} COMMENT '{txt}'")
 
 # COMMAND ----------
-# Duración por tarea desde las tablas de sistema (requiere SELECT sobre system.lakeflow).
-try:
-    filtro = f"AND t.job_id = '{JOB_ID}'" if JOB_ID else ""
-    tareas = spark.sql(f"""
-    SELECT t.job_id, t.job_run_id, t.task_key, t.run_id AS task_run_id,
-           min(t.period_start_time) AS inicio, max(t.period_end_time) AS fin,
-           (unix_timestamp(max(t.period_end_time)) - unix_timestamp(min(t.period_start_time))) / 60 AS duracion_min,
-           max_by(t.result_state, t.period_end_time) AS resultado,
-           max_by(t.termination_code, t.period_end_time) AS codigo_terminacion
-    FROM system.lakeflow.job_task_run_timeline t
-    WHERE t.period_start_time >= current_timestamp() - INTERVAL 7 DAYS {filtro}
-    GROUP BY t.job_id, t.job_run_id, t.task_key, t.run_id
-    """)
-    tareas.write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(f"{C}.gold.operacion_tareas")
-    spark.sql(f"COMMENT ON TABLE {C}.gold.operacion_tareas IS 'Duración y resultado de cada tarea del Job en los últimos 7 días (system.lakeflow.job_task_run_timeline).'")
-    estado_tareas = "ok"
-except Exception as e:  # sin permiso sobre system.lakeflow: se registra y no se detiene el Job
-    estado_tareas = f"sin acceso a system.lakeflow: {str(e)[:200]}"
+# Duración por tarea desde las tablas de sistema. Se usa system.lakeflow_by_principal, que filtra las corridas
+# según los permisos de quien ejecuta (no requiere SELECT sobre system.lakeflow, que solo concede el dueño del
+# catálogo system). Si no está disponible se intenta system.lakeflow.
+filtro = f"AND t.job_id = '{JOB_ID}'" if JOB_ID else ""
+estado_tareas = "sin fuente"
+for fuente in ("system.lakeflow_by_principal", "system.lakeflow"):
+    try:
+        tareas = spark.sql(f"""
+        SELECT t.job_id, t.job_run_id, t.task_key, t.run_id AS task_run_id,
+               min(t.period_start_time) AS inicio, max(t.period_end_time) AS fin,
+               (unix_timestamp(max(t.period_end_time)) - unix_timestamp(min(t.period_start_time))) / 60 AS duracion_min,
+               max_by(t.result_state, t.period_end_time) AS resultado,
+               max_by(t.termination_code, t.period_end_time) AS codigo_terminacion
+        FROM {fuente}.job_task_run_timeline t
+        WHERE t.period_start_time >= current_timestamp() - INTERVAL 7 DAYS {filtro}
+        GROUP BY t.job_id, t.job_run_id, t.task_key, t.run_id
+        """)
+        tareas.write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(f"{C}.gold.operacion_tareas")
+        spark.sql(f"COMMENT ON TABLE {C}.gold.operacion_tareas IS 'Duración y resultado de cada tarea del Job en los últimos 7 días ({fuente}.job_task_run_timeline).'")
+        estado_tareas = f"ok ({fuente})"
+        break
+    except Exception as e:  # sin acceso a esta fuente: se prueba la siguiente y no se detiene el Job
+        estado_tareas = f"sin acceso a {fuente}: {str(e)[:200]}"
 
 # COMMAND ----------
 foto = spark.sql(f"""

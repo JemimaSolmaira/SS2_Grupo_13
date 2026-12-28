@@ -68,7 +68,7 @@ qué salidas del integrante 2 existen todavía. No crea ni simula datos. El inte
 | Tabla | Grano | Contenido |
 |---|---|---|
 | `gold.operacion_lotes` | lote | Filas en bronze, resultado de las reglas de calidad, latencia y cumplimiento del SLA |
-| `gold.operacion_tareas` | corrida × tarea | Duración y resultado de cada tarea (`system.lakeflow`) |
+| `gold.operacion_tareas` | corrida × tarea | Duración y resultado de cada tarea (`system.lakeflow_by_principal`) |
 | `gold.operacion_sla` | corrida | Foto de la frescura del último lote |
 
 Alertas SQL definidas en el bundle:

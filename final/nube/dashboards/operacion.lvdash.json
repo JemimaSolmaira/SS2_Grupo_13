@@ -433,7 +433,7 @@
       "name": "titulo2",
       "multilineTextboxSpec": {
        "lines": [
-        "## Duración del Job, consumo y anomalías\nDuración: tablas de sistema `system.lakeflow`. Consumo: `system.billing.usage` (DBU de la cuota gratuita)."
+        "## Duración del Job, consumo y anomalías\nDuración: tablas de sistema `system.lakeflow_by_principal`. Consumo: `system.billing.usage` (DBU de la cuota gratuita)."
        ]
       }
      },
